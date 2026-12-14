@@ -260,7 +260,7 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 #tLive{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;font-family:var(--mono);color:var(--acc);margin-top:24px;font-size:15px}
 #tWpm{font-size:36px;font-weight:600}
 #tBox{position:relative;margin-top:18px;cursor:text}
-#tIn{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+#tIn{position:fixed;top:45%;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
 #tText{font:400 22px/1.9 var(--sans);color:var(--sub);max-width:80ch;user-select:none;-webkit-user-select:none}
 #tText .ok{color:var(--ink)}
 #tText .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:2px}
@@ -606,7 +606,25 @@ function renderLive(){
   const exp=Math.round((e-tg.plan)/(lim-tg.check-tg.plan)*tg.words),d=w-exp;
   pc.textContent=(d>=0?'+':'−')+Math.abs(d)+' vs pace';pc.className=d>=0?'ahead':'behind';
 }
-function autosize(){ed.style.height='auto';ed.style.height=ed.scrollHeight+'px'}
+function autosize(){const y=scrollY;ed.style.height='auto';ed.style.height=ed.scrollHeight+'px';if(scrollY!==y)scrollTo(0,y)}
+const viewH=()=>(window.visualViewport&&visualViewport.height)||innerHeight;
+const mir=document.createElement('div');mir.setAttribute('aria-hidden','true');
+mir.style.cssText='position:absolute;top:0;left:-10000px;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;box-sizing:content-box';
+document.body.append(mir);
+function caretTop(el){
+  const cs=getComputedStyle(el);
+  for(const k of ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textIndent','textTransform','tabSize','paddingTop','paddingLeft','paddingRight'])mir.style[k]=cs[k];
+  mir.style.width=(el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+'px';
+  mir.textContent=el.value.slice(0,el.selectionEnd);
+  const mk=document.createElement('span');mk.textContent='​';mir.append(mk);
+  return mk.offsetTop;
+}
+function followCaret(el){
+  if(document.activeElement!==el)return;
+  const lh=parseFloat(getComputedStyle(el).lineHeight)||36,top=el.getBoundingClientRect().top+caretTop(el),vh=viewH();
+  if(top+lh>vh*.62)scrollBy({top:top-vh*.42,behavior:'smooth'});
+  else if(top<70)scrollBy({top:top-vh*.3,behavior:'smooth'});
+}
 function saveDraftSoon(){clearTimeout(draftT);draftT=setTimeout(()=>{if(run.done)return;LS.set('draft',{q:Q,text:ed.value,notes:notes.value,acc:elapsed(),ts:run.ts,tw:run.tw,mode:S.mode,min:S.min})},700)}
 
 /* ---------- storage: Supabase (config.js), Claude hosting, or this browser ---------- */
@@ -980,7 +998,7 @@ function tLive(){
   $('#tProg').textContent=Math.floor(tPrev.length/Math.max(1,TT.length)*100)+'% done';
   $('#tTime').textContent=fmtT(sec);
 }
-function tFollow(){const c=$('#tText .cur');if(!c)return;const r=c.getBoundingClientRect();if(r.top>innerHeight*.6||r.top<80)scrollBy({top:r.top-innerHeight*.35,behavior:'smooth'})}
+function tFollow(){const c=$('#tText .cur');if(!c)return;const r=c.getBoundingClientRect(),vh=viewH();if(r.bottom>vh*.6||r.top<80)scrollBy({top:r.top-vh*.38,behavior:'smooth'})}
 tIn.addEventListener('input',()=>{
   if(tDone)return;
   const n=TT.length;let v=tIn.value.replace(/\r/g,'');
@@ -1067,7 +1085,8 @@ $('#notesBtn').addEventListener('click',()=>{notes.hidden=!notes.hidden;$('#note
 $('#done').addEventListener('click',()=>finish(false));
 
 /* ---------- editor events ---------- */
-ed.addEventListener('input',()=>{if(run.done)return;start();autosize();renderLive();saveDraftSoon();document.body.classList.add('typing')});
+ed.addEventListener('input',()=>{if(run.done)return;start();autosize();followCaret(ed);renderLive();saveDraftSoon();document.body.classList.add('typing')});
+ed.addEventListener('click',()=>followCaret(ed));
 notes.addEventListener('input',()=>{if(run.done)return;start();saveDraftSoon()});
 for(const el of [ed,notes]){
   el.addEventListener('paste',e=>{if(!S.paste){e.preventDefault();toast('Pasting is off, as in the exam. Turn it on in the settings bar.')}});
