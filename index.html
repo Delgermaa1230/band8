@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>band8 IELTS writing trainer</title>
+<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#15161a);--pn:light-dark(#ebebe7,#1f2026);--ln:light-dark(#dcdcd6,#2c2e36);--ink:light-dark(#1a1b1f,#e9e7e2);--sub:light-dark(#72757e,#878a95);--dim:light-dark(#b8b9bf,#474a54);--acc:light-dark(#d63e1c,#ff7354);--ok:light-dark(#1f7a3a,#6fd38a);--warn:light-dark(#b37700,#eebc4a);--bad:light-dark(#c4242b,#ff6b70);--k0:var(--acc);--k1:light-dark(#2363c9,#73a7ff);--k2:light-dark(#7a4fe0,#b39bff);--k3:light-dark(#b37700,#eebc4a);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:Lexend,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 60px}
+button,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:8px 11px;min-height:44px;border-radius:9px;color:var(--sub);cursor:pointer}
+button:hover{color:var(--ink)}button.on{color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2{font:500 15px/1.3 var(--sans);color:var(--sub);margin:36px 0 12px}
+.sub{color:var(--sub)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:2px;padding:18px 0 8px;flex-wrap:wrap}
+.logo{font:600 26px/1 var(--sans);color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:16px;letter-spacing:-.02em}
+.logo i{width:11px;height:27px;background:var(--acc);border-radius:3px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+nav{display:flex;flex-wrap:wrap}
+nav a{color:var(--sub);text-decoration:none;padding:10px 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:9px}
+nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:7px}
+.sp{flex:1}
+.store{font-size:13px;color:var(--sub);margin-right:8px}
+#authBtn{background:var(--pn);color:var(--ink)}
+#authBox{background:var(--pn);border-radius:12px;padding:14px 16px;margin-top:8px;max-width:520px;margin-left:auto}
+#authBox label{display:block;font-size:14px;margin-bottom:8px}#authBox div{display:flex;gap:8px;flex-wrap:wrap}
+#authBox input{flex:1 1 220px;min-height:44px;border:0;border-radius:9px;padding:8px 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+#authBox button{background:var(--acc);color:var(--bg)}#authMsg{font-size:13px;margin:8px 0 0}
+.fade{transition:opacity .3s}body.typing .fade{opacity:0;pointer-events:none}
+</style>
+<header class="fade">
+  <a class="logo" href="#write" data-v="write"><i></i>band8</a>
+  <nav>
+    <a href="#write" data-v="write">write</a>
+    <a href="#models" data-v="models">models</a>
+    <a href="#history" data-v="history">history</a>
+    <a href="#stats" data-v="stats">stats</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="store" id="store">saved in this browser</span>
+  <button id="authBtn" hidden>sign in</button>
+  <claude-share></claude-share>
+</header>
+<form id="authBox" hidden>
+  <label for="authEmail">Sign in to save your essays to your account. We will email you a sign-in link.</label>
+  <div><input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email"><button id="authSend" type="submit">send link</button></div>
+  <p id="authMsg" class="sub"></p>
+</form>
+
+<style>
+#cfg{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;background:var(--pn);border-radius:12px;padding:2px 8px;margin:12px auto 0;width:fit-content;max-width:100%;font-size:14px}
+.grp{display:flex;flex-wrap:wrap;align-items:center}
+.grp+.grp::before{content:"";width:3px;height:22px;border-radius:2px;background:var(--ln);margin:0 8px 0 2px}
+@media(max-width:600px){.grp+.grp::before{display:none}#cfg{gap:0 2px}}
+#qbar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:26px;font-size:14px}
+select{background:var(--pn);border:0;border-radius:9px;padding:8px 10px;min-height:44px;color:var(--ink);font-size:16px}
+#qbar button{background:var(--pn);color:var(--ink)}
+#own textarea{display:block;width:100%;min-height:96px;margin-top:10px;background:var(--pn);border:0;border-radius:10px;padding:12px 14px;font-size:16px;color:var(--ink);resize:vertical}
+#own button{margin-top:6px;background:var(--acc);color:var(--bg)}
+#qmeta{font-size:13px;color:var(--acc);margin-top:22px}
+#qtext{font-size:19px;line-height:1.55;margin:6px 0 0;max-width:80ch;white-space:pre-wrap}
+#qtail{color:var(--sub);font-size:15px;margin:6px 0 0;max-width:80ch}
+#chart{margin-top:16px;max-width:760px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-top:4px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.c0{--c:var(--k0)}.c1{--c:var(--k1)}.c2{--c:var(--k2)}.c3{--c:var(--k3)}
+svg{display:block;overflow:visible}svg .gl{stroke:var(--ln)}svg .tk{fill:var(--sub);font:12px var(--mono)}
+svg .ln{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linejoin:round}svg .br,svg .dt{fill:var(--c)}
+table.t1{border-collapse:collapse;font-size:15px;min-width:min(100%,420px)}
+.t1 caption{text-align:left;color:var(--sub);font-size:13px;padding-bottom:6px}
+.t1 th,.t1 td{padding:8px 12px;border-bottom:1px solid var(--ln);text-align:right}.t1 th:first-child{text-align:left;font-weight:500}
+.t1 td{font-family:var(--mono)}
+.note{font-size:13px;color:var(--sub);margin-top:6px}
+</style>
+<section id="cfg" class="fade" aria-label="Test settings">
+  <div class="grp" data-k="task"><button data-v="2">task 2</button><button data-v="1">task 1</button></div>
+  <div class="grp" data-k="mode"><button data-v="exam">exam</button><button data-v="timed">timed</button><button data-v="zen">zen</button></div>
+  <div class="grp" data-k="min" id="mins"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="60">60</button></div>
+  <div class="grp"><button data-t="spell" title="The computer-delivered exam has no spellcheck">spellcheck</button><button data-t="paste" title="Pasting is blocked in the exam">paste</button><button data-t="live">live stats</button></div>
+</section>
+
+<section id="write">
+  <div id="qbar" class="fade">
+    <span id="qsel"><select id="qtype" aria-label="Essay type"></select> <select id="qtopic" aria-label="Topic"></select></span>
+    <button id="newq">new question</button>
+    <button id="ownq">my own question</button>
+    <button id="notesBtn">plan notes</button>
+  </div>
+  <div id="own" hidden>
+    <textarea id="ownText" placeholder="Paste an IELTS question here, for example one from your topic brief."></textarea>
+    <button id="ownUse">use this question</button>
+  </div>
+  <div id="qmeta"></div>
+  <p id="qtext"></p>
+  <p id="qtail"></p>
+  <div id="chart" hidden></div>
+  <div class="note" id="sampleNote" hidden>Practice data, invented for this exercise.</div>
+
+<style>
+#live{display:flex;align-items:baseline;gap:6px 18px;margin-top:28px;font-family:var(--mono);color:var(--acc);flex-wrap:wrap}
+#timer{font-size:36px;font-weight:600;line-height:1}
+#wc{font-size:24px;line-height:1}
+#wcof,#phase,#pace{font-size:14px;color:var(--sub)}#pace.ahead{color:var(--ok)}#pace.behind{color:var(--warn)}
+#caps{font-size:13px;background:var(--acc);color:var(--bg);padding:2px 8px;border-radius:6px;font-family:var(--sans)}
+#done{margin-left:auto;font-family:var(--sans);background:var(--pn);color:var(--ink)}
+#live.blind #wc,#live.blind #wcof,#live.blind #pace{visibility:hidden}
+#bar{height:3px;background:var(--ln);border-radius:2px;margin-top:12px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#live.blind+#bar i{visibility:hidden}
+#notes{display:block;width:100%;min-height:110px;margin-top:16px;background:var(--pn);border:0;border-radius:10px;padding:12px 14px;color:var(--ink);font:15px/1.55 var(--mono);resize:vertical}
+#ed{display:block;width:100%;min-height:52vh;margin-top:18px;background:transparent;border:0;outline:0;resize:none;color:var(--ink);caret-color:var(--acc);font:400 20px/1.8 var(--sans);padding:0;overflow:hidden}
+#ed::placeholder{color:var(--dim)}
+#hint{font-size:13px;color:var(--sub);margin-top:18px;text-align:center}
+kbd{font:12px var(--mono);background:var(--pn);padding:2px 6px;border-radius:5px;color:var(--ink)}
+</style>
+  <div id="live"><span id="timer">40:00</span><span id="wc">0</span><span id="wcof">/ 250 words</span><span id="phase"></span><span id="pace"></span><span id="caps" hidden>caps lock</span><button id="done" hidden>finish</button></div>
+  <div id="bar"><i></i></div>
+  <textarea id="notes" hidden placeholder="Plan here (not counted): question type, your position, two main ideas, an example for each." aria-label="Plan notes"></textarea>
+  <textarea id="ed" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Start typing. The clock starts on your first key." aria-label="Your answer"></textarea>
+  <div id="hint" class="fade"><kbd>tab</kbd> + <kbd>enter</kbd> new question &nbsp;·&nbsp; <kbd>ctrl</kbd> + <kbd>enter</kbd> finish &nbsp;·&nbsp; <kbd>esc</kbd> show menu</div>
+</section>
+
+<style>
+#rq{margin-top:26px;color:var(--sub);font-size:15px;max-width:80ch}#rq b{color:var(--acc);font-weight:400;font-size:13px;display:block}
+.rtop{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:28px;margin-top:22px;align-items:start}
+.big{display:grid;gap:18px}
+.big small,.kv small{display:block;color:var(--sub);font-size:14px}
+.big b{font:600 58px/1 var(--mono);color:var(--acc)}
+@media(max-width:640px){.rtop{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:repeat(3,minmax(0,1fr))}.big b{font-size:34px}}
+#rChart{width:100%;height:230px}
+svg .cum{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}svg .pace{fill:none;stroke:var(--sub);stroke-width:1.5;stroke-dasharray:5 5}svg .zone{fill:var(--pn)}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--sub);margin:6px 0 0 40px}
+.lg2 i{display:inline-block;width:16px;height:3px;background:var(--acc);vertical-align:middle;margin-right:6px}.lg2 .p{background:none;border-top:2px dashed var(--sub)}.lg2 .z{height:10px;background:var(--pn);border-radius:2px}
+.kvs{display:flex;flex-wrap:wrap;gap:16px 34px;margin-top:26px}
+.kv b{font:400 22px/1.2 var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:5px 11px;border-radius:99px;background:var(--pn);color:var(--sub)}.chip.on{background:var(--acc);color:var(--bg)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 30px}
+.ck{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.ck>i{width:10px;height:10px;border-radius:50%;margin-top:8px;background:var(--ok)}.ck.w>i{background:var(--warn)}.ck.x>i{background:var(--bad)}
+.ck b{font-weight:500}.ck span{display:block;color:var(--sub);font-size:14px}
+.ract{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.ract button{background:var(--pn);color:var(--ink)}.ract button.pri{background:var(--acc);color:var(--bg)}
+#rEssay{white-space:pre-wrap;font:17px/1.75 var(--sans);background:var(--pn);border-radius:12px;padding:18px 20px;margin-top:16px;max-width:80ch}
+#copyBox{width:100%;min-height:160px;margin-top:12px;background:var(--pn);border:0;border-radius:10px;padding:12px;font:14px/1.5 var(--mono)}
+#band{margin-top:22px;background:var(--pn);border-radius:14px;padding:20px 22px}
+.bands{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:640px){.bands{grid-template-columns:minmax(0,1fr)}}
+.bo small{display:block;color:var(--sub);font-size:14px}.bo b{font:600 68px/1 var(--mono);color:var(--acc)}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 3ch;gap:4px 10px;align-items:center;font-size:14px}
+.crit b{font:600 16px var(--mono);text-align:right}
+.tr{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;grid-column:1/-1;margin-bottom:8px}.tr i{display:block;height:100%;background:var(--acc)}
+#band h3{font:500 15px var(--sans);margin:22px 0 8px}
+#band ol{margin:0;padding-left:20px}#band li{margin:4px 0}
+.mk{padding:8px 0;border-bottom:1px solid var(--ln)}.mk del{color:var(--bad)}.mk ins{color:var(--ok);text-decoration:none}.mk span{display:block;color:var(--sub);font-size:14px}
+</style>
+<section id="result" hidden>
+  <div id="rq"></div>
+  <div class="rtop">
+    <div class="big">
+      <div><small>words</small><b id="rWords">0</b></div>
+      <div><small>time</small><b id="rTime">0:00</b></div>
+      <div><small>wpm</small><b id="rWpm">0</b></div>
+    </div>
+    <div><svg id="rChart" role="img" aria-label="Words written over time"></svg>
+      <div class="lg2"><span><i></i>your words</span><span id="lgPace"><i class="p"></i>pace for <span id="lgTgt"></span> words</span><span id="lgZone"><i class="z"></i>checking time</span></div></div>
+  </div>
+  <div class="kvs" id="rStats"></div>
+  <h2>band 8 sentence structures</h2>
+  <div class="chips" id="rStruct"></div>
+  <h2>checks</h2>
+  <div class="checks" id="rChecks"></div>
+  <h2>linking words you used</h2>
+  <div class="chips" id="rLinks"></div>
+  <div class="ract">
+    <button id="again" class="pri">next question</button>
+    <button id="redo">rewrite this question</button>
+    <button id="copy">copy for Claude</button>
+    <button id="mark" hidden>band estimate</button>
+    <button id="showEssay">show my answer</button>
+    <button id="back" hidden>back to history</button>
+    <button id="del" hidden>delete</button>
+  </div>
+  <div class="sub" id="enterHint" style="font-size:13px;margin-top:10px"><kbd>enter</kbd> next question</div>
+  <textarea id="copyBox" readonly hidden aria-label="Text to copy"></textarea>
+  <div id="band" hidden></div>
+  <pre id="rEssay" hidden></pre>
+</section>
+
+<style>
+#history table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+#history th{text-align:left;font-weight:400;color:var(--sub);font-size:13px;padding:8px 10px}
+#history td{padding:12px 10px;border-top:1px solid var(--ln);vertical-align:top}
+#history tbody tr{cursor:pointer}#history tbody tr:hover{background:var(--pn)}
+#history td.n{font-family:var(--mono);white-space:nowrap}#history td.b{font-family:var(--mono);color:var(--acc)}
+h1{font:600 34px/1.05 var(--sans);margin:34px 0 6px;letter-spacing:-.02em}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}.stack tbody tr{border-top:1px solid var(--ln)}}
+</style>
+<section id="history" hidden>
+  <h1>Your essays</h1>
+  <p class="sub" id="hSub"></p>
+  <table class="stack"><thead><tr><th>date</th><th>task</th><th>question</th><th>words</th><th>time</th><th>wpm</th><th>band</th></tr></thead><tbody id="hBody"></tbody></table>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 28px}
+.tiles small{display:block;color:var(--sub);font-size:14px}.tiles b{font:600 40px/1.1 var(--mono);color:var(--acc)}.tiles span{display:block;font-size:13px;color:var(--sub)}
+#heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;overflow-x:auto;padding-bottom:4px}
+#heat i{border-radius:3px;background:var(--pn)}#heat i.l1{background:color-mix(in srgb,var(--acc) 40%,var(--pn))}#heat i.l2{background:color-mix(in srgb,var(--acc) 70%,var(--pn))}#heat i.l3{background:var(--acc)}#heat i.fut{visibility:hidden}
+.bars{display:grid;gap:10px;max-width:680px}
+.brow{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 3ch;gap:12px;align-items:center;font-size:14px}
+.brow .tr{height:10px;margin:0;background:var(--pn);border-radius:5px;grid-column:auto}.brow b{font:600 14px var(--mono);text-align:right}
+#next{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#next button{background:var(--acc);color:var(--bg)}
+#bandChart{width:100%;max-width:760px;height:200px}
+svg .bl{fill:none;stroke:var(--acc);stroke-width:2.5}svg .bd{fill:var(--acc)}
+</style>
+<section id="stats" hidden>
+  <h1>Practice stats</h1>
+  <p class="sub" id="sSub"></p>
+  <div class="tiles" id="sTotals"></div>
+  <h2>personal bests</h2>
+  <div class="tiles" id="sPb"></div>
+  <h2>practice days, last 20 weeks</h2>
+  <div id="heat"></div>
+  <h2>task 2 essay types (your plan rotates through all five)</h2>
+  <div class="bars" id="sTypes"></div>
+  <div id="next"></div>
+  <h2>band estimates over time</h2>
+  <svg id="bandChart" role="img" aria-label="Band estimates over time"></svg>
+  <p class="sub" id="bandNote"></p>
+</section>
+
+<style>
+.qm{font-size:13px;color:var(--acc);margin-top:22px}.qt{font-size:19px;line-height:1.55;margin:6px 0 0;max-width:80ch}
+.mf{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.mf input{flex:1 1 220px;background:var(--pn);border:0;border-radius:9px;padding:8px 12px;min-height:44px;font-size:16px;color:var(--ink)}
+#mRows{display:grid;margin-top:6px}
+.mrow{display:grid;gap:3px;text-align:left;padding:14px 12px;border-radius:0;border-bottom:1px solid var(--ln);color:var(--ink)}
+.mrow:hover{background:var(--pn);color:var(--ink)}
+.mrow .mm{font-size:13px;color:var(--acc)}.mrow .mq{font-size:16px;line-height:1.45}.mrow .ms{font-size:13px;color:var(--sub)}
+#mBack,#tBack{padding-left:0;margin-top:20px}
+#mChart{margin-top:14px;max-width:760px}
+#mText{font:18px/1.8 var(--sans);max-width:76ch;margin-top:24px}#mText p{margin:0 0 1.1em}
+mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+#tLive{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;font-family:var(--mono);color:var(--acc);margin-top:24px;font-size:15px}
+#tWpm{font-size:36px;font-weight:600}
+#tBox{position:relative;margin-top:18px;cursor:text}
+#tIn{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+#tText{font:400 22px/1.9 var(--sans);color:var(--sub);max-width:80ch;user-select:none;-webkit-user-select:none}
+#tText .ok{color:var(--ink)}
+#tText .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent);border-radius:2px}
+#tText .nl{color:var(--dim);font-size:.75em;padding:0 3px}
+#tText .gap{display:block;height:.55em}
+#tText .cur{box-shadow:-2px 0 0 var(--acc);animation:cb 1s steps(1) infinite}
+@keyframes cb{50%{box-shadow:-2px 0 0 transparent}}
+#tBox.blur #tText{filter:blur(4px);opacity:.55}
+#tBox.blur::after{content:"Click here or press any key to start typing";position:absolute;left:0;right:0;top:40px;text-align:center;font-size:18px;color:var(--ink)}
+#tRes{margin-top:24px}
+</style>
+<section id="models" hidden>
+  <div id="mList">
+    <h1>Model essays</h1>
+    <p class="sub" style="max-width:72ch">100 model answers at band 8–9, written by Claude for practice: 94 for Task 2 across all five essay types, and 6 for Task 1. Read one and note 5 phrases, type it out to feel how it is built, then write your own answer with the model closed.</p>
+    <div class="mf"><select id="mTask" aria-label="Task"><option value="all">all tasks</option><option value="2">task 2</option><option value="1">task 1</option></select><select id="mType" aria-label="Essay type"></select><select id="mTopic" aria-label="Topic"></select><input id="mSearch" type="search" placeholder="search questions and answers" aria-label="Search model essays"></div>
+    <p class="sub" id="mCount" style="font-size:13px;margin:6px 0 0"></p>
+    <div id="mRows"><p class="sub">Loading model essays…</p></div>
+  </div>
+  <div id="mOne" hidden>
+    <button id="mBack">← all model essays</button>
+    <div class="qm" id="mMeta"></div><p class="qt" id="mQ"></p>
+    <div id="mChart"></div>
+    <div class="ract"><button id="mTypeBtn" class="pri">type it out</button><button id="mWrite">write your own answer</button><button id="mPrev">previous</button><button id="mNext">next</button></div>
+    <div class="kvs" id="mStats"></div>
+    <article id="mText"></article>
+    <h2>key phrases (highlighted above)</h2><div class="chips" id="mPh"></div>
+    <h2>band 8 sentence structures in this answer</h2><div class="chips" id="mSt"></div>
+    <h2>linking words</h2><div class="chips" id="mLk"></div>
+    <p class="note" style="margin-top:24px">A model answer written by Claude. Borrow the ideas and phrases, not whole sentences: examiners recognise memorised essays.</p>
+  </div>
+</section>
+<section id="typing" hidden>
+  <button id="tBack">← back to the answer</button>
+  <div class="qm" id="tMeta"></div><p class="sub" id="tQ" style="max-width:80ch;margin:4px 0 0"></p>
+  <div id="tLive"><span><b id="tWpm">0</b> wpm</span><span id="tAcc">100%</span><span id="tProg">0%</span><span id="tTime">0:00</span></div>
+  <div id="tRes" hidden><div class="tiles" id="tTiles"></div><div class="ract"><button id="tAgain" class="pri">type it again</button><button id="tToModel">back to the answer</button><button id="tWrite">write your own answer</button><button id="tNext">next model</button></div></div>
+  <div id="tBox"><textarea id="tIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the model answer"></textarea><div id="tText"></div></div>
+  <div class="sub" style="font-size:13px;margin-top:18px;text-align:center"><kbd>tab</kbd> restart &nbsp;·&nbsp; press <kbd>enter</kbd> at ↵ to start a new paragraph</div>
+</section>
+
+<style>
+footer{margin-top:50px;font-size:13px;color:var(--sub);text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:min(92vw,560px);z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<footer class="fade">Model answers and band estimates are written by Claude; band estimates are not official IELTS scores. The computer-delivered exam has no spellcheck, so it is off here by default.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LS={get(k,d){try{const v=localStorage.getItem('band8.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('band8.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('band8.'+k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const fmtT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+
+const TYPES={opinion:'opinion',discussion:'discussion',advdis:'advantages / disadvantages',problem:'problem / solution',two:'two-part question'};
+const ORDER=['opinion','discussion','advdis','problem','two'];
+const T2_TAIL='Give reasons for your answer and include any relevant examples from your own knowledge or experience. Write at least 250 words.';
+const T1_TAIL='Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.';
+const T2=[
+{id:'o1',t:'opinion',k:'education',q:'Some people believe that university education should be free for every student, regardless of their family\'s income. To what extent do you agree or disagree?'},
+{id:'o2',t:'opinion',k:'technology',q:'Artificial intelligence will soon make many traditional jobs unnecessary, so schools should focus on teaching creativity rather than facts. To what extent do you agree or disagree?'},
+{id:'o3',t:'opinion',k:'environment',q:'The only effective way to reduce plastic pollution is to ban single-use plastic products completely. To what extent do you agree or disagree?'},
+{id:'o4',t:'opinion',k:'transport',q:'Governments should spend money on improving public transport rather than on building new roads. To what extent do you agree or disagree?'},
+{id:'o5',t:'opinion',k:'health',q:'Advertisements for unhealthy food should be banned on television and social media. To what extent do you agree or disagree?'},
+{id:'o6',t:'opinion',k:'work',q:'A four-day working week would benefit both employees and employers. To what extent do you agree or disagree?'},
+{id:'o7',t:'opinion',k:'society',q:'Older people have a great deal to teach the young, but in modern society their experience is increasingly ignored. To what extent do you agree or disagree?'},
+{id:'o8',t:'opinion',k:'culture',q:'Museums and art galleries should be free for everyone to visit. To what extent do you agree or disagree?'},
+{id:'o9',t:'opinion',k:'crime',q:'Prison is not an effective way to reduce crime, and most offenders should do community service instead. To what extent do you agree or disagree?'},
+{id:'o10',t:'opinion',k:'media',q:'Famous people, such as athletes and singers, have a responsibility to set a good example for young people. To what extent do you agree or disagree?'},
+{id:'d1',t:'discussion',k:'education',q:'Some people think that children should start learning a foreign language at primary school, while others believe it is better to begin at secondary school. Discuss both views and give your own opinion.'},
+{id:'d2',t:'discussion',k:'technology',q:'Some people believe that social media brings people closer together, while others argue that it makes them more isolated. Discuss both views and give your own opinion.'},
+{id:'d3',t:'discussion',k:'work',q:'Some people say it is better to stay with one employer for a whole career, while others think that changing jobs often is the best way to succeed. Discuss both views and give your own opinion.'},
+{id:'d4',t:'discussion',k:'government',q:'Some people think governments should invest in space exploration, while others believe this money should be spent on solving problems on Earth. Discuss both views and give your own opinion.'},
+{id:'d5',t:'discussion',k:'environment',q:'Some people argue that individuals can do little to slow climate change and that only governments and large companies can make a real difference. Others believe that individual action matters. Discuss both views and give your own opinion.'},
+{id:'d6',t:'discussion',k:'health',q:'Some people believe the government is responsible for the health of its citizens, while others think individuals should take responsibility for their own lifestyle. Discuss both views and give your own opinion.'},
+{id:'d7',t:'discussion',k:'media',q:'Some people prefer to get their news from social media, while others still rely on newspapers and television. Discuss both views and give your own opinion.'},
+{id:'d8',t:'discussion',k:'transport',q:'Some people think cities should be designed mainly for cars, while others believe they should be designed for pedestrians and cyclists. Discuss both views and give your own opinion.'},
+{id:'d9',t:'discussion',k:'crime',q:'Some people believe that longer prison sentences are the best way to reduce crime, while others think there are more effective alternatives. Discuss both views and give your own opinion.'},
+{id:'a1',t:'advdis',k:'work',q:'More and more people are working from home rather than in an office. Do the advantages of this development outweigh the disadvantages?'},
+{id:'a2',t:'advdis',k:'education',q:'Online courses are becoming an increasingly common part of university education. Do the advantages of this outweigh the disadvantages?'},
+{id:'a3',t:'advdis',k:'society',q:'In many countries, people are getting married and having children later in life than in the past. Do the advantages of this trend outweigh the disadvantages?'},
+{id:'a4',t:'advdis',k:'technology',q:'Many children now have their own smartphone from a young age. Do the advantages of this outweigh the disadvantages?'},
+{id:'a5',t:'advdis',k:'culture',q:'International tourism has grown rapidly in recent decades. Do the benefits for local communities outweigh the drawbacks?'},
+{id:'a6',t:'advdis',k:'city',q:'Every year, large numbers of people move from rural areas to the capital city. Do the advantages of this outweigh the disadvantages?'},
+{id:'a7',t:'advdis',k:'globalisation',q:'Global companies now sell the same products in almost every country in the world. Do the advantages of this outweigh the disadvantages?'},
+{id:'p1',t:'problem',k:'city',q:'In many large cities, air pollution reaches dangerous levels, especially in winter. What are the causes of this problem, and what measures could be taken to solve it?'},
+{id:'p2',t:'problem',k:'health',q:'The number of overweight children is rising in many countries. What are the causes of this, and what can be done about it?'},
+{id:'p3',t:'problem',k:'city',q:'Many young people today cannot afford to buy their own home. What problems does this cause, and how could they be solved?'},
+{id:'p4',t:'problem',k:'work',q:'Many employees suffer from stress at work. What are the causes of this, and what can employers do to reduce it?'},
+{id:'p5',t:'problem',k:'education',q:'In many countries, fewer students are choosing to study science at university. Why is this happening, and what can be done to encourage more students to choose science?'},
+{id:'p6',t:'problem',k:'environment',q:'Many species of animals and plants are in danger of extinction. What are the main reasons for this, and what can be done to protect them?'},
+{id:'p7',t:'problem',k:'technology',q:'People are spending more and more time looking at screens. What problems does this cause, and what are some possible solutions?'},
+{id:'p8',t:'problem',k:'transport',q:'Traffic congestion has become a serious problem in many cities. What are the causes, and what solutions can you suggest?'},
+{id:'t1',t:'two',k:'education',q:'Many students now take a year off between finishing school and starting university. Why do they do this? Is it a positive or a negative development?'},
+{id:'t2',t:'two',k:'society',q:'In many countries, people spend less time with their families than they did in the past. Why is this? What effects does it have on family life?'},
+{id:'t3',t:'two',k:'work',q:'Many people now change their career in their thirties or forties. What are the reasons for this? Is it a positive or a negative development?'},
+{id:'t4',t:'two',k:'culture',q:'Traditional skills, such as handicrafts and folk music, are disappearing in many countries. Why is this happening? Should anything be done to preserve them?'},
+{id:'t5',t:'two',k:'city',q:'More people are shopping online rather than in physical stores. Why is this happening? What effects will it have on town centres?'},
+{id:'t6',t:'two',k:'health',q:'Many adults find it hard to get enough sleep. Why is this the case? What can people do to sleep better?'},
+{id:'t7',t:'two',k:'environment',q:'Households in many countries throw away a large amount of food every week. Why does this happen? What can be done to reduce food waste?'},
+{id:'t8',t:'two',k:'media',q:'Advertising is now everywhere in daily life. Why has it become so common? Is this a positive or a negative development?'}
+];
+const T1=[
+{id:'c1',kind:'line',unit:'% of households',q:'The graph below shows the percentage of households with a home internet connection in three countries between 2000 and 2020.',x:['2000','2004','2008','2012','2016','2020'],series:[{n:'Country A',v:[18,35,56,71,83,92]},{n:'Country B',v:[6,12,25,44,63,78]},{n:'Country C',v:[31,47,60,66,70,74]}]},
+{id:'c2',kind:'bar',unit:'hours per week',q:'The chart below shows the average number of hours per week that people in four age groups spent on four leisure activities in one country in 2023.',x:['16–24','25–44','45–64','65+'],series:[{n:'Television',v:[9,11,15,22]},{n:'Social media',v:[17,10,6,2]},{n:'Sport',v:[6,4,3,2]},{n:'Reading',v:[3,4,6,9]}]},
+{id:'c3',kind:'table',unit:'Visitors (thousands)',q:'The table below shows the number of visitors, in thousands, to five museums in one city in 2010, 2015 and 2020.',cols:['2010','2015','2020'],rows:[['Science Museum',[420,510,260]],['History Museum',[380,350,190]],['Art Gallery',[210,300,230]],['Natural History Museum',[530,560,310]],['Transport Museum',[90,140,120]]]},
+{id:'c4',kind:'line',unit:'million cups',q:'The graph below shows sales of three types of hot drink at a café chain between 2015 and 2023.',x:['2015','2017','2019','2021','2023'],series:[{n:'Coffee',v:[12,15,19,17,24]},{n:'Tea',v:[10,9,8,8,7]},{n:'Hot chocolate',v:[3,4,4,6,5]}]},
+{id:'c5',kind:'bar',unit:'% of students',q:'The chart below shows how students at one secondary school travelled to school in 1995 and 2020.',x:['Car','Bus','Bicycle','On foot'],series:[{n:'1995',v:[15,30,25,30]},{n:'2020',v:[38,27,9,26]}]},
+{id:'c6',kind:'table',unit:'Electricity produced (terawatt hours)',q:'The table below shows how much electricity one country produced from six sources in 2000 and 2020.',cols:['2000','2020'],rows:[['Coal',[140,85]],['Natural gas',[60,95]],['Nuclear',[45,40]],['Wind',[2,48]],['Solar',[0,26]],['Hydro',[18,20]]]}
+];
+const KIND={line:'line graph',bar:'bar chart',table:'table'};
+
+/* ---------- state ---------- */
+const S={task:LS.get('task',2),mode:LS.get('mode','exam'),min:LS.get('min',20),spell:LS.get('spell',false),paste:LS.get('paste',false),live:LS.get('live',true),qtype:LS.get('qtype','any'),qtopic:LS.get('qtopic','any')};
+const ed=$('#ed'),notes=$('#notes');
+let Q=null,curSpec=null,CUR=null,curPast=false;
+let run=null,tick=null,armed=null,tabAt=0,draftT=null;
+let SAMPLE=null;
+let recs=LS.get('pending',[]);
+const ess=()=>recs.filter(r=>r.kind!=='type');
+
+const limitSec=()=>S.mode==='exam'?(S.task===2?2400:1200):S.mode==='timed'?S.min*60:0;
+const minWords=t=>(t||S.task)===2?250:150;
+const paceTarget=(task,lim)=>lim?{plan:Math.round(lim*.125),check:Math.round(lim*.125),words:task===2?280:170}:null;
+const words=t=>(t.match(/[A-Za-z0-9À-ɏ]+(?:['’\-][A-Za-z0-9À-ɏ]+)*/g)||[]);
+const countWords=t=>words(t).length;
+
+function newRun(){return {started:false,acc:0,since:0,done:false,ts:[],tw:[],last:0,warned:false}}
+run=newRun();
+
+let tT=null;
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||3200)}
+
+/* ---------- analysis ---------- */
+const STOP=new Set('a an the and or but if of to in on at for with by from as is are was were be been being it its this that these those there their they them he she his her we our you your i my me not no so than then too very can could will would should may might must do does did have has had which who whom whose what when where why how all any some more most other such only also into about over after before between through during because while although however therefore many much one two people them just even well'.split(' '));
+const LINK={contrast:['however','nevertheless','nonetheless','although','even though','whereas','on the other hand','despite','in spite of','conversely'],addition:['moreover','furthermore','in addition','what is more','besides','additionally'],cause:['therefore','consequently','as a result','thus','hence','for this reason','due to'],example:['for example','for instance','such as','to illustrate','in particular'],conclusion:['in conclusion','to conclude','to sum up','overall','in summary','on balance','all things considered']};
+const STRUCT=[
+ ['concession',/\b(although|even though|whereas|despite|in spite of|while)\b/i],
+ ['relative clause',/,\s*(which|who|whose|where|in which|under which|by which|through which)\b/i],
+ ['conditional',/\bif\b[^.!?]*\b(would|could|might)\b/i],
+ ['participle clause',/((^|[.!?]\s+|\n)(?!During\b|Nothing\b|Something\b|Everything\b|Anything\b|Indeed\b|Morning\b|Evening\b|Spring\b)[A-Z][a-z]+(ing|ed|en)\b[^.!?,\n]{0,60},|,\s+(?!including\b|according\b|during\b|regarding\b|concerning\b|considering\b|depending\b|following\b|nothing\b|something\b|anything\b|everything\b|morning\b|evening\b|being\b)[a-z]{3,}ing\s+(?!and\b|or\b)[a-z])/],
+ ['nominalisation',/\bthe\s+(\w+\s+)?(\w{3,}(tion|sion|ment|ness|ity|ance|ence)|rise|growth|loss|spread|decline|lack|increase|decrease|shift|use|cost|dominance|closure|failure)\s+of\b/i],
+ ['cleft sentence',/\b(What\s[^.!?]{3,60}\s(is|was)\b|It\s(is|was)\s[^.!?]{2,40}\s(that|who)\b)/],
+ ['inversion',/\b(Not only (do|does|did|is|are|was|were|can|will|has|have|would)|Never (have|has|had|before)|Rarely|Seldom|Only (when|if|after|by|then)|Under no circumstances|No sooner|Little (do|does|did)|Hardly had)\b/]
+];
+const UNC='advice|research|information|evidence|equipment|furniture|homework|feedback|news|luggage|baggage|accommodation|machinery|software|traffic|pollution|progress|scenery';
+const UNC_A=new RegExp('\\b(a|an|many|several|few|these|those|another)\\s+(\\w+\\s+)?('+UNC+')(?=\\s*([.,;:!?]|$|\\s(is|was|that|which|about|on|from|for|of|in|to|and|or|but|has|can|will|would|should|could|may|might)\\b))','gi');
+const UNC_S=/\b(advices|informations|evidences|knowledges|equipments|furnitures|homeworks|feedbacks|luggages|baggages|accommodations|machineries|softwares|pollutions|sceneries|traffics)\b/gi;
+const SUBJ='he|she|it|this|everyone|everybody|someone|somebody|nobody|everything|nothing';
+const VERB='have|do|go|make|take|need|want|think|cause|help|allow|lead|mean|seem|become|provide|give|create|affect|reduce|increase|improve|encourage|depend|require|show|suggest|play|feel|look|come|bring|keep|tend|try|work|contribute|result|offer|remain|include|enable|prevent|protect';
+const S3=new RegExp('\\b(\\w+\\s+)?('+SUBJ+')\\s+(always\\s+|often\\s+|also\\s+|usually\\s+|never\\s+|only\\s+|still\\s+|really\\s+)?('+VERB+')\\b','gi');
+const AUX=new Set('do does did can could will would should may might must to let lets make makes made help helps helped see sees saw watch hear why how what where when'.split(' '));
+const CONTR=/\b(?:\w+n't|\w+'(?:re|ve|ll|d|m)|it's|that's|there's|here's|what's|let's|who's|he's|she's)\b/gi;
+const INFORMAL=['a lot of','lots of','kids','stuff','gonna','wanna','okay','ok','guys','awesome','totally','etc','and so on','pretty much'];
+const CLICHE=['in this day and age','it is a well-known fact','it is undeniable that','since the dawn of','every coin has two sides','double-edged sword','this essay will','in today\'s world','last but not least','in a nutshell','in the modern era'];
+const IS='(e|es|ed|ing|ation|ations)\\b';
+const SP=[['colour','color'],['favour','favor'],['behaviour','behavior'],['neighbour','neighbor'],['labour','labor(s|ed|ing)?\\b'],['honour','honor(s|ed|ing)?\\b'],['humour','humor(s|ed)?\\b'],['centre','center'],['theatre','theater'],['analys(e|es|ed|ing)\\b','analyz'],['travell','travel(ed|er|ers|ing)\\b'],['defence','defense'],['offence','offense'],['ageing','aging'],['grey','gray'],['fulfil(s|ment)?\\b','fulfill(s|ment)?\\b'],
+ ...['organ','real','recogn','emphas','priorit','critic','minim','maxim','urban','global','modern','industrial','special','util','summar','character','categor','standard','apolog','legal','normal','commercial','visual'].map(s=>[s+'is'+IS,s+'iz'+IS])];
+const POS=/\b(I (strongly |firmly |partly |largely |completely |fully |would )?(believe|agree|disagree|think|argue|feel|maintain|contend)|in my (opinion|view)|my view is|this essay (will )?(argue|argues|contend)|I am (convinced|of the opinion))\b/i;
+const CONCL=/^(in conclusion|to conclude|to sum up|in summary|overall|on balance|all things considered|in short|to summari[sz]e|ultimately)\b/i;
+
+function uniq(a){return [...new Set(a.map(s=>s.toLowerCase()))]}
+function analyse(text,task,qtype,question){
+  const t=text.replace(/[’‘]/g,"'");
+  const W=words(t),n=W.length,lower=W.map(w=>w.toLowerCase());
+  const paras=t.split(/\n+/).map(s=>s.trim()).filter(s=>words(s).length>0);
+  const sents=t.split(/[.!?]+(?:\s+|$)|\n+/).map(s=>s.trim()).filter(s=>words(s).length>0);
+  const sl=sents.map(s=>countWords(s));
+  const content=lower.filter(w=>!STOP.has(w)&&w.length>2);
+  const variety=content.length?Math.round(new Set(content).size/content.length*100):0;
+  const avg=sents.length?+(n/sents.length).toFixed(1):0;
+  const longW=n?Math.round(lower.filter(w=>w.length>=7).length/n*100):0;
+  const structs=STRUCT.map(([name,re])=>[name,re.test(t)]);
+  const lt=' '+t.toLowerCase().replace(/\s+/g,' ')+' ';
+  const links=[];for(const list of Object.values(LINK))for(const l of list){const c=(lt.match(new RegExp('\\b'+l+'\\b','g'))||[]).length;if(c)links.push([l,c])}
+  const C=[],add=(s,b,d)=>C.push({s,b,d});
+  const mw=task===2?250:150;
+  // length
+  if(n<mw)add('x',`${n} words, under ${mw}`,`Answers under ${mw} words lose marks in ${task===2?'Task Response':'Task Achievement'}.`);
+  else if(task===2&&n<270)add('w',`${n} words`,'Over the minimum, but your plan aims for 270–300 words.');
+  else if(task===2&&n>360)add('w',`${n} words`,'Long answer. Keep the last 5 minutes for checking instead.');
+  else if(task===1&&n>220)add('w',`${n} words`,'Long for Task 1. Select the main features instead of describing every number.');
+  else add('ok',`${n} words`,task===2?'In your target range.':'A good length for Task 1.');
+  // paragraphs
+  const p=paras.length,[lo,hi]=task===2?[4,5]:[3,5];
+  if(p<=1&&n>60)add('x','1 paragraph','Leave a blank line between paragraphs. Paragraphing affects Coherence & Cohesion.');
+  else if(p<lo||p>hi)add('w',`${p} paragraphs`,task===2?'Aim for 4–5: introduction, two or three body paragraphs, conclusion.':'Aim for 3–4: introduction, overview, one or two body paragraphs.');
+  else add('ok',`${p} paragraphs`,'Clear paragraph structure.');
+  if(task===2){
+    if(['opinion','discussion','advdis','two'].includes(qtype)){
+      if(p&&POS.test(paras[0]))add('ok','Position in the introduction','The examiner knows your view from the start.');
+      else add('w','No clear position in the introduction',qtype==='advdis'?'Say which side outweighs the other in your introduction.':'State your opinion in the introduction, for example: "I strongly believe that…".');
+    }
+    if(p>=2&&paras[p-1].split(/[.!?]+\s+/).some(x=>CONCL.test(x)))add('ok','Clear conclusion','Your last paragraph is signposted as a conclusion.');
+    else if(p>=2)add('w','Conclusion not signposted','Start the last paragraph with "In conclusion," or "To conclude," and restate your position.');
+    const st=t.match(/\b\d+(?:\.\d+)?\s?(?:%|per ?cent)/gi);
+    if(st)add('w','Statistics',`You wrote ${uniq(st).join(', ')}. Invented numbers look unreliable; use a realistic example instead.`);
+  }else{
+    if(/\b(overall|in general|generally speaking|it is (clear|evident|noticeable) that|the most (striking|noticeable|significant))\b/i.test(t))add('ok','Overview included','An overview is needed for band 7 and above in Task 1.');
+    else add('x','No overview','Add an overview of the main trends, starting with "Overall,". Without one, Task Achievement is limited to band 5–6.');
+    const op=t.match(/\b(I think|I believe|in my opinion|I feel|in my view)\b/gi);
+    if(op)add('x','Opinion in Task 1',`Remove "${uniq(op).join('", "')}". Task 1 reports the data only.`);
+  }
+  // grammar weak spots
+  const u=[...(t.match(UNC_A)||[]),...(t.match(UNC_S)||[])];
+  if(u.length)add('x','Uncountable nouns',`Check: ${uniq(u).join(', ')}. These nouns never take "a/an" or "-s".`);
+  const s3=[];for(const m of t.matchAll(S3)){const prev=(m[1]||'').trim().toLowerCase();if(!AUX.has(prev))s3.push(m[0].trim().split(/\s+/).slice(prev?1:0).join(' '))}
+  if(s3.length)add('w','Possible missing -s',`Check: ${uniq(s3).slice(0,6).join(', ')}. A singular subject needs a verb with -s.`);
+  const ct=t.match(CONTR);
+  if(ct)add('w','Contractions',`${uniq(ct).slice(0,6).join(', ')}. Write the full forms in academic writing.`);
+  const inf=INFORMAL.filter(w=>new RegExp('\\b'+w+'\\b','i').test(t));
+  if(inf.length)add('w','Informal words',`${inf.join(', ')}. Choose more formal alternatives.`);
+  const cl=CLICHE.filter(w=>lt.includes(w));
+  if(/^\s*nowadays\b/i.test(t))cl.push('opening with "Nowadays"');
+  if(cl.length)add('w','Memorised phrases',`${cl.join(', ')}. Examiners recognise memorised language.`);
+  const you=(t.match(/\byou(r)?\b/gi)||[]).length;
+  if(task===2&&you>2)add('w',`"you" used ${you} times`,'Avoid addressing the reader. Use people, individuals or one instead.');
+  if(/\bfirstly\b/i.test(t)&&/\bsecondly\b/i.test(t)&&/\b(thirdly|lastly|finally)\b/i.test(t))add('w','Mechanical linking','Firstly… Secondly… Lastly… reads as a template. Vary how you open paragraphs.');
+  const over=links.filter(([l,c])=>c>=3&&l!=='such as'&&l!=='for example');
+  if(over.length)add('w','Overused linkers',over.map(([l,c])=>`${l} ×${c}`).join(', ')+'.');
+  let br=[],am=[];for(const [b,a] of SP){const mb=t.match(new RegExp('\\b'+b+'\\w*','gi')),ma=t.match(new RegExp('\\b'+a+'\\w*','gi'));if(mb)br.push(...mb);if(ma)am.push(...ma)}
+  if(br.length&&am.length)add('w','Mixed spelling',`British (${uniq(br).slice(0,3).join(', ')}) and American (${uniq(am).slice(0,3).join(', ')}). Use one system.`);
+  // repetition
+  const qw=new Set(words((question||'').toLowerCase()).flatMap(w=>[w,w+'s',w.replace(/s$/,'')]));
+  const freq={};for(const w of content)if(w.length>=5&&!qw.has(w))freq[w]=(freq[w]||0)+1;
+  const rep=task===1?[]:Object.entries(freq).filter(([,c])=>c>=Math.max(6,Math.round(n/45))).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  if(rep.length)add('w','Repeated words',rep.map(([w,c])=>`${w} ×${c}`).join(', ')+'. Use synonyms or refer back: this trend, such measures.');
+  // sentences
+  const mx=sl.length?Math.max(...sl):0;
+  if(avg>30)add('w',`Long sentences (average ${avg} words)`,'Very long sentences risk run-on errors. Split some of them.');
+  else if(avg&&avg<11)add('w',`Short sentences (average ${avg} words)`,'Combine some ideas with relative clauses or concessions.');
+  else if(mx>50)add('w',`One sentence has ${mx} words`,'Check it for run-on errors.');
+  else if(avg)add('ok',`Sentence length: ${avg} words on average`,'A good balance for academic writing.');
+  const sc=structs.filter(s=>s[1]).length,need=task===2?4:2;
+  if(sc>=need)add('ok',`${sc} of 7 sentence structures`,'Good range for Grammatical Range & Accuracy.');
+  else add('w',`${sc} of 7 sentence structures`,`Aim for ${need} or more, used naturally. The ones you are missing are the grey chips above.`);
+  return {n,paras:p,sents:sents.length,avg,variety,longW,structs,links,checks:C};
+}
+
+/* ---------- task 1 charts ---------- */
+function niceMax(v){if(v<=0)return 10;const p=10**Math.floor(Math.log10(v)),r=v/p;const m=[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(s=>s>=r-1e-9);return m*p}
+const fmtN=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+function chartSVG(c,W){
+  const H=Math.round(Math.max(220,Math.min(330,W*.55))),L=44,R=12,T=24,B=30,pw=W-L-R,ph=H-T-B;
+  const max=niceMax(Math.max(...c.series.flatMap(s=>s.v))),y=v=>T+ph-(v/max)*ph,n=c.x.length;
+  let g=`<text class="tk" x="${L}" y="12">${esc(c.unit)}</text>`;
+  for(let i=0;i<=5;i++){const v=max*i/5;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtN(v)}</text>`}
+  if(c.kind==='line'){
+    const x=i=>L+12+i*(pw-24)/(n-1);
+    c.x.forEach((l,i)=>g+=`<text class="tk" x="${x(i)}" y="${T+ph+20}" text-anchor="middle">${esc(l)}</text>`);
+    c.series.forEach((s,si)=>{g+=`<polyline class="ln c${si}" points="${s.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`+s.v.map((v,i)=>`<circle class="dt c${si}" cx="${x(i)}" cy="${y(v)}" r="3.5"/>`).join('')});
+  }else{
+    const gw=pw/n,m=c.series.length,bw=Math.min(30,gw*.8/m);
+    c.x.forEach((l,i)=>{const cx=L+gw*i+gw/2;g+=`<text class="tk" x="${cx}" y="${T+ph+20}" text-anchor="middle">${esc(l)}</text>`;
+      c.series.forEach((s,si)=>{const bx=cx-m*bw/2+si*bw;g+=`<rect class="br c${si}" x="${bx+1}" y="${y(s.v[i])}" width="${Math.max(2,bw-2)}" height="${T+ph-y(s.v[i])}" rx="2"/>`})});
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(c.q)}">${g}</svg>`;
+}
+function t1HTML(c,W){
+  if(c.kind==='table')return `<div class="scroll"><table class="t1"><caption>${esc(c.unit)}</caption><thead><tr><th></th>${c.cols.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr><th>${esc(r[0])}</th>${r[1].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return chartSVG(c,W)+`<div class="lg">${c.series.map((s,i)=>`<span class="c${i}"><i></i>${esc(s.n)}</span>`).join('')}</div>`;
+}
+function dataText(c){
+  if(c.kind==='table')return c.unit+'\n'+['Category | '+c.cols.join(' | '),...c.rows.map(r=>r[0]+' | '+r[1].join(' | '))].join('\n');
+  return c.unit+'\n'+['x: '+c.x.join(', '),...c.series.map(s=>s.n+': '+s.v.join(', '))].join('\n');
+}
+let chartW=0;
+function drawT1(force){
+  const box=$('#chart');
+  if(!curSpec){box.hidden=true;box.innerHTML='';chartW=0;return}
+  box.hidden=false;const W=Math.round(Math.min(box.clientWidth||640,760));
+  if(!force&&W===chartW)return;chartW=W;box.innerHTML=t1HTML(curSpec,W);
+}
+const roQ=new ResizeObserver(()=>drawT1());roQ.observe($('#chart'));
+
+/* ---------- questions ---------- */
+function fillSelects(){
+  $('#qtype').innerHTML='<option value="any">any type</option>'+ORDER.map(k=>`<option value="${k}">${TYPES[k]}</option>`).join('');
+  const topics=[...new Set(T2.map(x=>x.k))].sort();
+  $('#qtopic').innerHTML='<option value="any">any topic</option>'+topics.map(k=>`<option value="${k}">${k}</option>`).join('');
+  $('#qtype').value=S.qtype;$('#qtopic').value=S.qtopic;
+}
+function pickQ(){
+  const done=new Set(ess().map(e=>e.qid));
+  if(S.task===1){const pool=T1.filter(c=>!Q||c.id!==Q.id),fresh=pool.filter(c=>!done.has(c.id)),c=rand(fresh.length?fresh:pool);return {task:1,id:c.id,t:c.kind,k:'',q:c.q}}
+  let pool=T2.filter(x=>(S.qtype==='any'||x.t===S.qtype)&&(S.qtopic==='any'||x.k===S.qtopic));
+  if(!pool.length){pool=T2.filter(x=>S.qtype==='any'||x.t===S.qtype);toast('No question for that type and topic yet, so here is another topic.')}
+  const notCur=pool.filter(x=>!Q||x.id!==Q.id),fresh=notCur.filter(x=>!done.has(x.id));
+  const x=rand(fresh.length?fresh:(notCur.length?notCur:pool));return {task:2,id:x.id,t:x.t,k:x.k,q:x.q};
+}
+function qMeta(q){return q.task===2?['task 2',TYPES[q.t]||'your question',q.k].filter(Boolean).join(' · '):'task 1 · '+(KIND[q.t]||'your question')}
+function qTail(q){return q.id==='own'?`Write at least ${minWords(q.task)} words.`:(q.task===2?T2_TAIL:T1_TAIL)}
+function renderQ(){
+  $('#qmeta').textContent=qMeta(Q);$('#qtext').textContent=Q.q;$('#qtail').textContent=qTail(Q);
+  curSpec=Q.task===1?T1.find(c=>c.id===Q.id)||null:null;drawT1(true);$('#sampleNote').hidden=!curSpec;
+}
+function resetRun(){
+  clearInterval(tick);tick=null;run=newRun();ed.value='';notes.value='';ed.readOnly=false;
+  LS.del('draft');autosize();renderLive();
+}
+function newQ(q){
+  Q=q||pickQ();resetRun();renderQ();curPast=false;CUR=null;
+  if(['#history','#stats','#models'].includes(location.hash))location.hash='write';else show('write');
+  ed.focus({preventScroll:true});
+}
+function guard(fn,key){
+  const dirty=run.started&&!run.done&&countWords(ed.value)>0;
+  if(!dirty||armed===key){armed=null;fn();return}
+  armed=key;toast('This would discard your answer. Do it again to confirm.');setTimeout(()=>{if(armed===key)armed=null},3500);
+}
+
+/* ---------- timer + live ---------- */
+const elapsed=()=>run.acc+(run.since?Date.now()-run.since:0);
+function start(){
+  if(run.done||run.since)return;
+  run.since=Date.now();run.started=true;$('#done').hidden=false;
+  if(!tick)tick=setInterval(onTick,250);
+}
+function onTick(){
+  const e=elapsed()/1000,lim=limitSec(),sec=Math.floor(e);
+  if(sec-run.last>=10){run.last=sec;run.ts.push(sec);run.tw.push(countWords(ed.value))}
+  renderLive();
+  if(lim>=1200&&!run.warned&&lim-e<=300){run.warned=true;toast('5 minutes left. Check articles, verb -s, uncountable nouns and spelling.',6000)}
+  if(lim&&e>=lim)finish(true);
+}
+function renderLive(){
+  const e=elapsed()/1000,lim=limitSec(),w=countWords(ed.value),mw=minWords(),tg=paceTarget(S.task,lim);
+  $('#timer').textContent=lim?fmtT(Math.max(0,lim-e)):fmtT(e);
+  $('#wc').textContent=w;$('#wcof').textContent=`/ ${mw} words`;
+  $('#bar i').style.width=Math.min(100,w/mw*100)+'%';
+  const ph=$('#phase'),pc=$('#pace');pc.className='';pc.textContent='';
+  if(!run.started){ph.textContent=lim?'starts on your first key':'zen: no time limit';return}
+  if(!tg){ph.textContent='';return}
+  if(e<tg.plan){ph.textContent='plan';return}
+  if(e>lim-tg.check){ph.textContent='check';return}
+  ph.textContent='write';
+  const exp=Math.round((e-tg.plan)/(lim-tg.check-tg.plan)*tg.words),d=w-exp;
+  pc.textContent=(d>=0?'+':'−')+Math.abs(d)+' vs pace';pc.className=d>=0?'ahead':'behind';
+}
+function autosize(){ed.style.height='auto';ed.style.height=ed.scrollHeight+'px'}
+function saveDraftSoon(){clearTimeout(draftT);draftT=setTimeout(()=>{if(run.done)return;LS.set('draft',{q:Q,text:ed.value,notes:notes.value,acc:elapsed(),ts:run.ts,tw:run.tw,mode:S.mode,min:S.min})},700)}
+
+/* ---------- storage: Supabase (config.js), Claude hosting, or this browser ---------- */
+const CFG=window.BAND8_CONFIG||{};
+const SBMODE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let BE=null,SB=null,SBUSER=null;
+function setStore(s){$('#store').textContent={account:'saved to your account',local:'saved in this browser',loading:'connecting…',slow:'still connecting…',signedout:'saved in this browser · sign in to sync',dberror:'saved in this browser (database not ready)'}[s]||s}
+function pendingSet(list){LS.set('pending',list)}
+function refreshViews(){if(!$('#history').hidden)renderHistory();if(!$('#stats').hidden)renderStats();if(!$('#models').hidden&&!$('#mList').hidden)renderModels()}
+async function saveRec(rec){
+  recs=[rec,...recs.filter(e=>e.id!==rec.id)];
+  if(BE){try{await BE.put(rec);return}catch(e){console.warn(e);toast('Could not reach your account, so this was saved in this browser.')}}
+  pendingSet([rec,...LS.get('pending',[]).filter(e=>e.id!==rec.id)]);
+}
+async function updateRec(id,patch){
+  const i=recs.findIndex(e=>e.id===id);if(i<0)return;
+  recs[i]={...recs[i],...patch};if(CUR&&CUR.id===id)CUR=recs[i];
+  const pend=LS.get('pending',[]),j=pend.findIndex(e=>e.id===id);
+  if(j>=0){pend[j]=recs[i];pendingSet(pend);if(BE)flush();return}
+  if(BE){try{await BE.patch(recs[i],patch)}catch(e){console.warn(e);toast('Could not save that to your account.')}}
+}
+async function deleteRec(id){
+  recs=recs.filter(e=>e.id!==id);pendingSet(LS.get('pending',[]).filter(e=>e.id!==id));
+  if(BE){try{await BE.del(id)}catch(e){console.warn(e)}}
+}
+async function flush(){
+  for(const rec of LS.get('pending',[])){
+    try{await BE.put(rec);pendingSet(LS.get('pending',[]).filter(e=>e.id!==rec.id))}catch(e){console.warn(e);break}
+  }
+}
+async function useBackend(be){
+  const rows=await be.load();BE=be;
+  const pend=LS.get('pending',[]),seen=new Set(pend.map(r=>r.id));
+  recs=[...pend,...rows.filter(r=>r&&r.id&&!seen.has(r.id)&&(r.kind==='type'||r.text!=null))].sort((a,b)=>b.at-a.at);
+  setStore('account');await flush();refreshViews();
+}
+async function connectClaude(){
+  const C=window.claude;if(!C||!C.use){setStore('local');return}
+  setStore('loading');const slow=setTimeout(()=>setStore('slow'),10000);
+  try{
+    const [db,user]=await Promise.all([C.use('db'),C.use('user')]);
+    const uid=db&&user?await user.id():null;
+    if(!uid){clearTimeout(slow);setStore('local');return}
+    const p=id=>'data/users/'+uid+'/'+id;
+    await useBackend({
+      load:async()=>(await db.collection('data/users/'+uid).get()).docs.map(d=>({...d.data()})),
+      put:rec=>db.doc(p(rec.id)).set(rec),
+      patch:(rec,patch)=>db.doc(p(rec.id)).update(patch),
+      del:id=>db.doc(p(id)).delete()
+    });
+    clearTimeout(slow);
+  }catch(e){clearTimeout(slow);console.warn(e);BE=null;setStore('local')}
+}
+function loadScript(src){return new Promise((ok,no)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=no;document.head.append(el)})}
+async function startSb(){
+  const T=()=>SB.from('records'),chk=r=>{if(r.error)throw r.error;return r.data};
+  setStore('loading');
+  try{
+    await useBackend({
+      load:async()=>chk(await T().select('data').order('at',{ascending:false})).map(r=>r.data),
+      put:async rec=>chk(await T().upsert({id:rec.id,kind:rec.kind||'essay',at:new Date(rec.at).toISOString(),data:rec})),
+      patch:async rec=>chk(await T().update({data:rec}).eq('id',rec.id)),
+      del:async id=>chk(await T().delete().eq('id',id))
+    });
+  }catch(e){console.warn(e);BE=null;setStore('dberror');toast('Signed in, but the database is not ready. Run supabase/schema.sql in Supabase.',7000)}
+}
+function renderAuth(){
+  const b=$('#authBtn');b.hidden=!SBMODE;if(!SBMODE)return;
+  b.textContent=SBUSER?'sign out':'sign in';b.title=SBUSER?(SBUSER.email||''):'';
+  if(SBUSER)$('#authBox').hidden=true;
+}
+async function connectSupabase(){
+  setStore('loading');renderAuth();
+  const h=location.hash;
+  if(/error_description=/.test(h)){const m=h.match(/error_description=([^&]*)/);toast('Sign-in failed: '+decodeURIComponent(m[1].replace(/\+/g,' ')),7000)}
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');
+    SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'implicit',persistSession:true,detectSessionInUrl:true,autoRefreshToken:true}});
+    const {data}=await SB.auth.getSession();
+    if(/access_token=|error_description=/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);route()}
+    if(data&&data.session){SBUSER=data.session.user;await startSb()}else setStore('signedout');
+    renderAuth();
+    SB.auth.onAuthStateChange((ev,session)=>{
+      const u=session&&session.user;
+      setTimeout(async()=>{
+        if(u&&(!SBUSER||SBUSER.id!==u.id)){SBUSER=u;renderAuth();await startSb()}
+        else if(!u&&SBUSER){SBUSER=null;BE=null;recs=LS.get('pending',[]);setStore('signedout');renderAuth();refreshViews()}
+      },0);
+    });
+  }catch(e){console.warn(e);setStore('local');toast('Could not load the sign-in service. Your work is saved in this browser.')}
+}
+$('#authBtn').addEventListener('click',async()=>{
+  if(SBUSER){await SB.auth.signOut();toast('Signed out.');return}
+  const box=$('#authBox');box.hidden=!box.hidden;if(!box.hidden)$('#authEmail').focus();
+});
+$('#authBox').addEventListener('submit',async e=>{
+  e.preventDefault();if(!SB)return;
+  const email=$('#authEmail').value.trim(),msg=$('#authMsg'),btn=$('#authSend');
+  btn.disabled=true;msg.textContent='Sending…';
+  const {error}=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  btn.disabled=false;
+  msg.textContent=error?'Could not send the link: '+error.message:'Check your email and open the sign-in link on this device.';
+});
+async function connectSample(){
+  const C=window.claude;if(!C||!C.use)return;
+  try{SAMPLE=await C.use('sample')}catch(e){SAMPLE=null}
+  $('#mark').hidden=!SAMPLE;
+}
+
+/* ---------- finish + results ---------- */
+async function finish(auto){
+  if(run.done)return;
+  const text=ed.value,w=countWords(text);
+  if(!run.started||w===0){if(auto){resetRun();toast('Time is up, and nothing was written.')}else toast('Write something first.');return}
+  run.acc=elapsed();run.since=0;run.done=true;clearInterval(tick);tick=null;ed.readOnly=true;
+  const dur=Math.max(1,Math.round(run.acc/1000));run.ts.push(dur);run.tw.push(w);
+  const a=analyse(text,Q.task,Q.t,Q.q);
+  const rec={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),task:Q.task,mode:S.mode,limit:limitSec(),dur,words:w,wpm:+(w/(Math.max(dur,60)/60)).toFixed(1),qid:Q.id,qtype:Q.t||'',topic:Q.k||'',q:Q.q,text,notes:notes.value,ts:run.ts,tw:run.tw,auto:!!auto,paras:a.paras,structs:a.structs.filter(s=>s[1]).length};
+  LS.del('draft');$('#done').hidden=true;
+  if(auto)toast('Time is up. Your answer was submitted, as in the exam.',4500);
+  CUR=rec;curPast=false;showResult();
+  await saveRec(rec);
+}
+function showResult(){
+  const r=CUR;show('result');
+  const a=analyse(r.text,r.task,r.qtype,r.q);
+  $('#rq').innerHTML=`<b>${esc(qMeta({task:r.task,t:r.qtype,k:r.topic,id:r.qid}))}${curPast?' · '+esc(new Date(r.at).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):''}</b>${esc(r.q)}`;
+  $('#rWords').textContent=r.words;$('#rTime').textContent=fmtT(r.dur);$('#rWpm').textContent=Math.round(r.wpm);
+  const mode={exam:'exam',timed:'timed',zen:'zen'}[r.mode]||r.mode;
+  const kv=[['mode',r.limit?`${mode} ${Math.round(r.limit/60)} min`:mode],['time used',r.limit?`${Math.round(r.dur/r.limit*100)}%`:fmtT(r.dur)],['paragraphs',a.paras],['sentences',a.sents],['avg sentence',a.avg+' words'],['word variety',a.variety+'%'],['long words',a.longW+'%']];
+  $('#rStats').innerHTML=kv.map(([k,v])=>`<div class="kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  $('#rStruct').innerHTML=a.structs.map(([n,on])=>`<span class="chip${on?' on':''}">${n}</span>`).join('');
+  $('#rChecks').innerHTML=a.checks.map(c=>`<div class="ck ${c.s}"><i></i><div><b>${esc(c.b)}</b><span>${esc(c.d)}</span></div></div>`).join('');
+  $('#rLinks').innerHTML=a.links.length?a.links.map(([l,c])=>`<span class="chip">${esc(l)}${c>1?' ×'+c:''}</span>`).join(''):'<span class="sub">None of the common academic linkers. Try however, therefore, for instance or whereas.</span>';
+  $('#back').hidden=$('#del').hidden=!curPast;$('#del').textContent='delete';$('#enterHint').hidden=curPast;
+  $('#mark').hidden=!SAMPLE;$('#copyBox').hidden=true;
+  $('#rEssay').hidden=true;$('#showEssay').textContent='show my answer';
+  if(r.band)renderBand(r.band,r.task);else{$('#band').hidden=true;$('#band').innerHTML=''}
+  const tg=paceTarget(r.task,r.limit);$('#lgPace').hidden=$('#lgZone').hidden=!tg;if(tg)$('#lgTgt').textContent=tg.words;
+  drawProgress();
+  scrollTo({top:0});
+  if(!curPast)$('#again').focus({preventScroll:true});
+}
+let progW=0;
+function drawProgress(){
+  const svg=$('#rChart'),r=CUR;if(!r||$('#result').hidden)return;
+  const W=Math.round(svg.clientWidth||600),H=230,L=40,R=12,T=10,B=26;progW=W;
+  const pts=[[0,0],...(r.ts||[]).map((s,i)=>[s,r.tw[i]])];
+  const lim=r.limit||0,xmax=Math.max(lim,r.dur,60),tg=paceTarget(r.task,lim);
+  const ymax=niceMax(Math.max(r.words,tg?tg.words:0,minWords(r.task)));
+  const x=s=>L+s/xmax*(W-L-R),y=v=>T+(H-T-B)*(1-v/ymax);
+  let g='';
+  if(tg)g+=`<rect class="zone" x="${x(lim-tg.check)}" y="${T}" width="${x(lim)-x(lim-tg.check)}" height="${H-T-B}"/>`;
+  for(let i=0;i<=4;i++){const v=ymax*i/4;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v)}</text>`}
+  const step=xmax<=600?60:xmax<=2400?300:600;
+  for(let s=0;s<=xmax;s+=step)g+=`<text class="tk" x="${x(s)}" y="${H-6}" text-anchor="${s===0?'start':s+step>xmax?'end':'middle'}">${Math.round(s/60)}m</text>`;
+  if(tg)g+=`<polyline class="pace" points="${x(0)},${y(0)} ${x(tg.plan)},${y(0)} ${x(lim-tg.check)},${y(tg.words)} ${x(lim)},${y(tg.words)}"/>`;
+  g+=`<polyline class="cum" points="${pts.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const roR=new ResizeObserver(()=>{const w=Math.round($('#rChart').clientWidth);if(w&&w!==progW)drawProgress()});roR.observe($('#rChart'));
+
+function copyText(r){
+  const spec=r.task===1&&T1.find(c=>c.id===r.qid);
+  const mode={exam:'exam mode',timed:'timed',zen:'untimed'}[r.mode]||r.mode;
+  return `IELTS Writing Task ${r.task}: please mark this.\n\nQuestion:\n${r.q}${spec?'\n\nChart data:\n'+dataText(spec):''}\n\nTime: ${fmtT(r.dur)}${r.limit?' of '+fmtT(r.limit):''} (${mode}${r.auto?', time ran out':''}). Words: ${r.words}.\n\n${r.task===2?'Essay':'Report'}:\n${r.text}`;
+}
+
+/* ---------- band estimate ---------- */
+const CRIT=t=>[['task',t===2?'Task Response':'Task Achievement'],['cc','Coherence & Cohesion'],['lr','Lexical Resource'],['gra','Grammatical Range & Accuracy']];
+function cleanBand(j){
+  if(!j||typeof j!=='object')return null;
+  const b={};for(const [k] of CRIT(2)){const v=Number(j[k]);if(!isFinite(v))return null;b[k]=Math.max(0,Math.min(9,Math.round(v*2)/2))}
+  b.overall=Math.round((b.task+b.cc+b.lr+b.gra)/4*2)/2;
+  const str=v=>String(v??'').slice(0,400);
+  b.summary=str(j.summary);
+  b.priorities=(Array.isArray(j.priorities)?j.priorities:[]).slice(0,3).map(str);
+  b.mistakes=(Array.isArray(j.mistakes)?j.mistakes:[]).slice(0,8).map(m=>({original:str(m&&m.original),correction:str(m&&m.correction),rule:str(m&&m.rule)}));
+  b.upgrades=(Array.isArray(j.upgrades)?j.upgrades:[]).slice(0,2).map(m=>({original:str(m&&m.original),improved:str(m&&m.improved),why:str(m&&m.why)}));
+  return b;
+}
+function renderBand(b,task){
+  const box=$('#band');box.hidden=false;
+  box.innerHTML=`<div class="bands"><div class="bo"><small>overall estimate</small><b>${fmtN(b.overall)}</b></div><div class="crit">${CRIT(task).map(([k,n])=>`<span>${n}</span><b>${fmtN(b[k])}</b><div class="tr"><i style="width:${b[k]/9*100}%"></i></div>`).join('')}</div></div>`
+  +(b.summary?`<p>${esc(b.summary)}</p>`:'')
+  +(b.priorities.length?`<h3>Top priorities</h3><ol>${b.priorities.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:'')
+  +(b.mistakes.length?`<h3>Mistakes</h3>${b.mistakes.map(m=>`<div class="mk"><del>${esc(m.original)}</del> → <ins>${esc(m.correction)}</ins><span>${esc(m.rule)}</span></div>`).join('')}`:'')
+  +(b.upgrades.length?`<h3>Band 8 upgrades</h3>${b.upgrades.map(m=>`<div class="mk">${esc(m.original)}<br>→ <ins>${esc(m.improved)}</ins><span>${esc(m.why)}</span></div>`).join('')}`:'')
+  +`<p class="sub" style="font-size:13px;margin-top:16px">An estimate from Claude, not an official IELTS score. For full feedback and your Writing Log, use "copy for Claude" and paste it into your IELTS project.</p>`;
+}
+async function mark(){
+  const r=CUR;if(!SAMPLE||!r)return;
+  const btn=$('#mark'),box=$('#band');btn.disabled=true;box.hidden=false;
+  box.innerHTML='<p class="sub" id="mprog">Claude is reading your answer…</p>';
+  const spec=r.task===1&&T1.find(c=>c.id===r.qid);
+  const crit=CRIT(r.task).map(c=>c[1]).join(', ');
+  const prompt=`You are an experienced IELTS Writing examiner. Mark this IELTS Academic Writing Task ${r.task} response against the public IELTS band descriptors (${crit}). Be strict and realistic; do not inflate scores. Give each criterion a whole band from 0 to 9. ${r.task===2?'Answers under 250 words are penalised in Task Response.':'Answers under 150 words are penalised in Task Achievement, and a clear overview is needed for band 7 or above.'} The candidate is aiming for band 8. Their known weak spots are articles, third-person -s and uncountable nouns.
+
+Question:
+"""${r.q}"""
+${spec?'\nChart data:\n'+dataText(spec)+'\n':''}
+Time used: ${fmtT(r.dur)}${r.limit?' of '+fmtT(r.limit):''}. Words: ${r.words}.
+
+Answer:
+"""${r.text}"""
+
+Reply with JSON only, no other text, in exactly this shape:
+{"task":7,"cc":7,"lr":7,"gra":6,"summary":"two sentences on the overall level","priorities":["","",""],"mistakes":[{"original":"exact words from the answer","correction":"corrected version","rule":"one-line rule"}],"upgrades":[{"original":"one sentence from the answer","improved":"band 8 version","why":"what changed"}]}
+"task" is ${r.task===2?'Task Response':'Task Achievement'}. List up to 8 mistakes, most important first, and 2 upgrades. Use simple, clear English.`;
+  try{
+    const res=await SAMPLE(prompt,{modelTier:'complex',onText:({text})=>{const p=$('#mprog');if(p)p.textContent=`Claude is marking… ${text.length} characters so far`}});
+    const txt=(res&&res.text)||'';const band=cleanBand(JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1)));
+    if(!band)throw new Error('format');
+    band.at=Date.now();
+    if(CUR&&CUR.id===r.id)renderBand(band,r.task);
+    await updateRec(r.id,{band});
+  }catch(e){
+    const code=e&&e.code;box.innerHTML='';const p=document.createElement('p');p.className='sub';
+    p.textContent=code==='not_granted'?'Band estimates are not available on this page.':code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not get a band estimate. Try again.';
+    box.append(p);if(code==='not_granted'){SAMPLE=null;btn.hidden=true}
+  }finally{btn.disabled=false}
+}
+
+/* ---------- history ---------- */
+const dShort=t=>new Date(t).toLocaleDateString([], {day:'numeric',month:'short'});
+function renderHistory(){
+  const list=ess().sort((a,b)=>b.at-a.at);
+  $('#hSub').textContent=list.length?`${list.length} answer${list.length>1?'s':''}. Select one to see its results again.`:'No answers yet. Finished answers appear here.';
+  $('#hBody').innerHTML=list.map(e=>`<tr data-id="${esc(e.id)}" tabindex="0"><td class="n">${esc(dShort(e.at))}</td><td>${e.task===2?'task 2':'task 1'}</td><td>${esc(e.q.length>90?e.q.slice(0,88)+'…':e.q)}</td><td class="n">${e.words}</td><td class="n">${fmtT(e.dur)}</td><td class="n">${Math.round(e.wpm)}</td><td class="b">${e.band?fmtN(e.band.overall):''}</td></tr>`).join('');
+}
+function openPast(id){const r=recs.find(e=>e.id===id);if(!r)return;CUR=r;curPast=true;showResult()}
+$('#hBody').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)openPast(tr.dataset.id)});
+$('#hBody').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr)openPast(tr.dataset.id)}});
+
+/* ---------- stats ---------- */
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function streaks(){
+  const days=new Set(recs.map(e=>dkey(e.at)));let cur=0,best=0,run_=0;
+  const d=new Date();d.setHours(12,0,0,0);
+  if(!days.has(dkey(d)))d.setDate(d.getDate()-1);
+  while(days.has(dkey(d))){cur++;d.setDate(d.getDate()-1)}
+  const sorted=[...new Set(recs.map(e=>{const x=new Date(e.at);x.setHours(12,0,0,0);return x.getTime()}))].sort((a,b)=>a-b);
+  let prev=null;for(const t of sorted){run_=prev&&Math.round((t-prev)/864e5)===1?run_+1:1;best=Math.max(best,run_);prev=t}
+  return {cur,best};
+}
+let bandW=0;
+function renderStats(){
+  const E=ess(),n=E.length,TY=recs.filter(r=>r.kind==='type');
+  $('#sSub').textContent=n?'':'Finish your first answer to start your stats.';
+  const totW=E.reduce((s,e)=>s+e.words,0),totS=E.reduce((s,e)=>s+e.dur,0),bands=E.filter(e=>e.band).sort((a,b)=>a.at-b.at);
+  const st=streaks();
+  const tile=(k,v,s)=>`<div><small>${k}</small><b>${esc(v)}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;
+  $('#sTotals').innerHTML=tile('answers',n)+tile('words written',totW.toLocaleString())+tile('time writing',fmtT(totS))+tile('average wpm',n?(totW/(Math.max(totS,60)/60)).toFixed(1):'–')+tile('current streak',st.cur+(st.cur===1?' day':' days'))+tile('type-along sessions',TY.length,TY.length?`best ${Math.round(Math.max(...TY.map(r=>r.wpm)))} wpm, average accuracy ${Math.round(TY.reduce((s,r)=>s+r.acc,0)/TY.length)}%`:'');
+  const ex=E.filter(e=>e.task===2&&e.mode==='exam'),fast=E.filter(e=>e.words>=100),bestB=bands.length?Math.max(...bands.map(e=>e.band.overall)):null;
+  const mostW=ex.length?ex.reduce((a,b)=>b.words>a.words?b:a):null,fastest=fast.length?fast.reduce((a,b)=>b.wpm>a.wpm?b:a):null;
+  $('#sPb').innerHTML=tile('most words, 40-min exam',mostW?mostW.words:'–',mostW?dShort(mostW.at):'')+tile('fastest wpm',fastest?fastest.wpm.toFixed(1):'–',fastest?dShort(fastest.at):'')+tile('best band estimate',bestB!=null?fmtN(bestB):'–','')+tile('longest streak',st.best+(st.best===1?' day':' days'),'');
+  // heat
+  const cnt={};for(const e of E){const k=dkey(e.at);cnt[k]=(cnt[k]||0)+1}
+  const today=new Date();today.setHours(12,0,0,0);const dow=(today.getDay()+6)%7;
+  const d=new Date(today);d.setDate(d.getDate()-(19*7+dow));let h='';
+  for(let i=0;i<140;i++){const k=dkey(d),c=cnt[k]||0,fut=d>today;h+=`<i class="${fut?'fut':c>=3?'l3':c===2?'l2':c===1?'l1':''}" title="${esc(d.toLocaleDateString())}: ${c}"></i>`;d.setDate(d.getDate()+1)}
+  $('#heat').innerHTML=h;
+  // types
+  const tc={};for(const k of ORDER)tc[k]=0;for(const e of E)if(e.task===2&&tc[e.qtype]!=null)tc[e.qtype]++;
+  const t1=E.filter(e=>e.task===1).length,mx=Math.max(1,...Object.values(tc),t1);
+  $('#sTypes').innerHTML=ORDER.map(k=>`<div class="brow"><span>${TYPES[k]}</span><div class="tr"><i style="width:${tc[k]/mx*100}%"></i></div><b>${tc[k]}</b></div>`).join('')+`<div class="brow"><span class="sub">task 1 reports</span><div class="tr"><i style="width:${t1/mx*100}%"></i></div><b>${t1}</b></div>`;
+  const nextT=ORDER.reduce((a,b)=>tc[b]<tc[a]?b:a);
+  $('#next').innerHTML=`<span class="sub">Least practised: <b style="color:var(--ink)">${TYPES[nextT]}</b></span><button data-type="${nextT}">write one now</button>`;
+  // band chart
+  const svg=$('#bandChart');
+  if(bands.length<2){svg.style.display='none';$('#bandNote').textContent=bands.length?'One estimate so far. Ask for a band estimate on another answer to see a trend.':'Ask for a band estimate on a finished answer to see your trend here.';return}
+  svg.style.display='';$('#bandNote').textContent='';
+  const W=Math.round(svg.clientWidth||700),H=200,L=34,R=12,T=10,B=24;bandW=W;
+  const x=i=>L+(bands.length===1?0:i*(W-L-R)/(bands.length-1)),y=v=>T+(H-T-B)*(1-(v-4)/5);
+  let g='';for(const v of [4,5,6,7,8,9])g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<polyline class="bl" points="${bands.map((e,i)=>x(i)+','+y(Math.max(4,e.band.overall))).join(' ')}"/>`+bands.map((e,i)=>`<circle class="bd" cx="${x(i)}" cy="${y(Math.max(4,e.band.overall))}" r="4"><title>${esc(dShort(e.at))}: ${fmtN(e.band.overall)}</title></circle>`).join('');
+  g+=`<text class="tk" x="${L}" y="${H-4}">${esc(dShort(bands[0].at))}</text><text class="tk" x="${W-R}" y="${H-4}" text-anchor="end">${esc(dShort(bands[bands.length-1].at))}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const roB=new ResizeObserver(()=>{const w=Math.round($('#bandChart').clientWidth);if(w&&bandW&&w!==bandW&&!$('#stats').hidden)renderStats()});roB.observe($('#bandChart'));
+$('#next').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.task=2;S.qtype=b.dataset.type;S.qtopic='any';LS.set('qtype',S.qtype);LS.set('qtopic','any');applyCfg();fillSelects();guard(()=>newQ(),'next')});
+
+/* ---------- model essays ---------- */
+let MODELS=[],MI=-1;
+const MF={task:'all',type:'any',topic:'any',q:''};
+function fillModelSelects(){
+  $('#mType').innerHTML='<option value="any">any type</option>'+ORDER.map(k=>`<option value="${k}">${TYPES[k]}</option>`).join('');
+  const topics=[...new Set(MODELS.filter(m=>m.k).map(m=>m.k))].sort();
+  $('#mTopic').innerHTML='<option value="any">any topic</option>'+topics.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('#mType').value=MF.type;$('#mTopic').value=MF.topic;
+}
+fetch('essays.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(list=>{
+  MODELS=list.filter(m=>m&&m.id&&m.essay&&m.q);
+  const have=new Set(T2.map(x=>x.id));
+  for(const m of MODELS)if(m.task===2&&!have.has(m.id))T2.push({id:m.id,t:m.t,k:m.k,q:m.q});
+  fillSelects();fillModelSelects();
+  if(!$('#models').hidden&&!$('#mList').hidden)renderModels();
+}).catch(e=>{console.warn(e);$('#mRows').innerHTML='<p class="sub">Could not load the model essays. Refresh the page to try again.</p>'});
+function bestTyped(){const b={};for(const r of recs)if(r.kind==='type'&&(!b[r.mid]||r.wpm>b[r.mid].wpm))b[r.mid]=r;return b}
+function modelList(){
+  const q=MF.q.trim().toLowerCase();
+  return MODELS.filter(m=>(MF.task==='all'||String(m.task)===MF.task)&&(MF.type==='any'||m.t===MF.type)&&(MF.topic==='any'||m.k===MF.topic)&&(!q||m.q.toLowerCase().includes(q)||m.essay.toLowerCase().includes(q)));
+}
+function renderModels(){
+  if(!MODELS.length)return;
+  const list=modelList(),best=bestTyped();
+  $('#mCount').textContent=`${list.length} of ${MODELS.length} model answers`;
+  $('#mRows').innerHTML=list.length?list.map(m=>{const b=best[m.id];return `<button class="mrow" data-id="${esc(m.id)}"><span class="mm">${esc(qMeta({task:m.task,t:m.t,k:m.k,id:m.id}))}</span><span class="mq">${esc(m.q)}</span><span class="ms">${m.w} words${b?` · typed: ${Math.round(b.wpm)} wpm, ${b.acc}% accuracy`:''}</span></button>`}).join(''):'<p class="sub">No model answers match. Try another type or topic.</p>';
+}
+$('#mRows').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(b)openModel(b.dataset.id)});
+$('#mTask').addEventListener('change',e=>{MF.task=e.target.value;renderModels()});
+$('#mType').addEventListener('change',e=>{MF.type=e.target.value;renderModels()});
+$('#mTopic').addEventListener('change',e=>{MF.topic=e.target.value;renderModels()});
+$('#mSearch').addEventListener('input',e=>{MF.q=e.target.value;renderModels()});
+function markPhrases(text,ph){
+  const low=text.toLowerCase(),R=[];
+  for(const p of [...ph].sort((a,b)=>b.length-a.length)){const pl=p.toLowerCase();let i=low.indexOf(pl);while(i>=0){const j=i+pl.length;if(!R.some(([a,b])=>i<b&&j>a))R.push([i,j]);i=low.indexOf(pl,j)}}
+  R.sort((a,b)=>a[0]-b[0]);let out='',k=0;for(const [a,b] of R){out+=esc(text.slice(k,a))+'<mark>'+esc(text.slice(a,b))+'</mark>';k=b}
+  return out+esc(text.slice(k));
+}
+function openModel(id){
+  const i=MODELS.findIndex(m=>m.id===id);if(i<0)return;MI=i;const m=MODELS[i];
+  if(location.hash!=='#models')history.replaceState(null,'','#models');
+  show('models',true);$('#mList').hidden=true;$('#mOne').hidden=false;
+  $('#mMeta').textContent=qMeta({task:m.task,t:m.t,k:m.k,id:m.id});$('#mQ').textContent=m.q;
+  const spec=m.task===1&&T1.find(c=>c.id===m.id),box=$('#mChart');
+  box.innerHTML=spec?t1HTML(spec,Math.round(Math.min(box.clientWidth||640,760)))+'<div class="note">Practice data, invented for this exercise.</div>':'';
+  $('#mText').innerHTML=m.essay.split(/\n\n+/).map(p=>`<p>${markPhrases(p,m.p||[])}</p>`).join('');
+  $('#mPh').innerHTML=(m.p||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join('');
+  const a=analyse(m.essay,m.task,m.t,m.q);
+  $('#mSt').innerHTML=a.structs.map(([n,on])=>`<span class="chip${on?' on':''}">${n}</span>`).join('');
+  $('#mLk').innerHTML=a.links.map(([l,c])=>`<span class="chip">${esc(l)}${c>1?' ×'+c:''}</span>`).join('')||'<span class="sub">none</span>';
+  const b=bestTyped()[m.id];
+  $('#mStats').innerHTML=[['words',a.n],['paragraphs',a.paras],['avg sentence',a.avg+' words'],['word variety',a.variety+'%'],['typed',b?`${Math.round(b.wpm)} wpm`:'not yet']].map(([k,v])=>`<div class="kv"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  scrollTo({top:0});
+}
+function stepModel(d){const list=modelList();if(!list.length)return;const i=list.findIndex(m=>m.id===(MODELS[MI]||{}).id);openModel(list[(i+d+list.length)%list.length].id)}
+function writeOwn(m){
+  if(!m)return;
+  guard(()=>{if(m.task!==S.task){S.task=m.task;applyCfg()}newQ({task:m.task,id:m.id,t:m.t,k:m.k,q:m.q});toast('Write your own answer with the model closed. Reuse ideas and phrases, not sentences.',5000)},'own'+m.id);
+}
+$('#mBack').addEventListener('click',()=>show('models'));
+$('#mPrev').addEventListener('click',()=>stepModel(-1));
+$('#mNext').addEventListener('click',()=>stepModel(1));
+$('#mWrite').addEventListener('click',()=>writeOwn(MODELS[MI]));
+$('#mTypeBtn').addEventListener('click',()=>startTyping());
+
+/* ---------- type-along ---------- */
+const tIn=$('#tIn');
+let TT='',TS=[],TB=[],tPrev='',tStart=0,tOk=0,tErr=0,tTick=null,tDone=false,tModel=null;
+function startTyping(){
+  const m=MODELS[MI];if(!m)return;tModel=m;
+  TT=m.essay.replace(/\n\n+/g,'\n');
+  show('typing');
+  $('#tMeta').textContent=qMeta({task:m.task,t:m.t,k:m.k,id:m.id})+' · type-along';$('#tQ').textContent=m.q;
+  let h='';for(const c of TT)h+=c==='\n'?'<span class="nl">↵</span><br><i class="gap"></i>':`<span>${esc(c)}</span>`;
+  $('#tText').innerHTML=h;TS=[...$('#tText').querySelectorAll('span')];TB=TS.map(x=>x.className);
+  tReset();
+}
+function tStop(){clearInterval(tTick);tTick=null}
+function tReset(){
+  tStop();tIn.value='';tPrev='';tStart=0;tOk=0;tErr=0;tDone=false;
+  TS.forEach((x,i)=>x.className=TB[i]);if(TS[0])TS[0].classList.add('cur');
+  $('#tRes').hidden=true;$('#tBox').hidden=false;$('#tLive').hidden=false;tLive();
+  tIn.focus({preventScroll:true});$('#tBox').classList.toggle('blur',document.activeElement!==tIn);scrollTo({top:0});
+}
+function tLive(){
+  const sec=tStart?(Date.now()-tStart)/1000:0;let ok=0;for(let i=0;i<tPrev.length;i++)if(tPrev[i]===TT[i])ok++;
+  $('#tWpm').textContent=sec>=2?Math.round(ok/5/(sec/60)):0;
+  $('#tAcc').textContent=(tOk+tErr?Math.round(tOk/(tOk+tErr)*100):100)+'% accuracy';
+  $('#tProg').textContent=Math.floor(tPrev.length/Math.max(1,TT.length)*100)+'% done';
+  $('#tTime').textContent=fmtT(sec);
+}
+function tFollow(){const c=$('#tText .cur');if(!c)return;const r=c.getBoundingClientRect();if(r.top>innerHeight*.6||r.top<80)scrollBy({top:r.top-innerHeight*.35,behavior:'smooth'})}
+tIn.addEventListener('input',()=>{
+  if(tDone)return;
+  const n=TT.length;let v=tIn.value.replace(/\r/g,'');
+  if(v.length>n){v=v.slice(0,n);tIn.value=v}
+  if(!tStart&&v.length){tStart=Date.now();tTick=setInterval(tLive,500)}
+  const pl=tPrev.length;let d=0;while(d<pl&&d<v.length&&tPrev[d]===v[d])d++;
+  for(let i=d;i<v.length;i++){if(v[i]===TT[i])tOk++;else tErr++}
+  const hi=Math.min(n,Math.max(pl,v.length));
+  for(let i=d;i<hi;i++)TS[i].className=TB[i]+(i<v.length?(v[i]===TT[i]?' ok':' bad'):'');
+  if(pl<n)TS[pl].classList.remove('cur');if(v.length<n)TS[v.length].classList.add('cur');
+  tPrev=v;tLive();tFollow();
+  if(v.length===n)tFinish();
+});
+tIn.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|PageUp|PageDown)/.test(e.key))e.preventDefault()});
+tIn.addEventListener('paste',e=>e.preventDefault());
+tIn.addEventListener('focus',()=>$('#tBox').classList.remove('blur'));
+tIn.addEventListener('blur',()=>{if(!tDone)$('#tBox').classList.add('blur')});
+$('#tBox').addEventListener('click',()=>tIn.focus({preventScroll:true}));
+async function tFinish(){
+  tDone=true;tStop();tIn.blur();
+  const sec=Math.max(1,(Date.now()-tStart)/1000);let ok=0;for(let i=0;i<TT.length;i++)if(tPrev[i]===TT[i])ok++;
+  const prev=bestTyped()[tModel.id];
+  const rec={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),kind:'type',mid:tModel.id,task:tModel.task,q:tModel.q.slice(0,200),wpm:+(ok/5/(sec/60)).toFixed(1),raw:+(TT.length/5/(sec/60)).toFixed(1),acc:Math.round(tOk/Math.max(1,tOk+tErr)*100),dur:Math.round(sec),chars:TT.length,errors:tErr};
+  const tile=(k,v,x)=>`<div><small>${k}</small><b>${esc(v)}</b>${x?`<span>${esc(x)}</span>`:''}</div>`;
+  $('#tTiles').innerHTML=tile('wpm',Math.round(rec.wpm),prev?(rec.wpm>prev.wpm?'new best for this answer':`best ${Math.round(prev.wpm)}`):'first time')+tile('accuracy',rec.acc+'%',`${tErr} mistake${tErr===1?'':'s'}`)+tile('time',fmtT(rec.dur),'')+tile('raw wpm',Math.round(rec.raw),'including mistakes');
+  $('#tRes').hidden=false;$('#tLive').hidden=true;$('#tBox').classList.remove('blur');scrollTo({top:0});$('#tAgain').focus({preventScroll:true});
+  await saveRec(rec);
+}
+$('#tBack').addEventListener('click',()=>openModel(tModel.id));
+$('#tToModel').addEventListener('click',()=>openModel(tModel.id));
+$('#tAgain').addEventListener('click',()=>tReset());
+$('#tWrite').addEventListener('click',()=>writeOwn(tModel));
+$('#tNext').addEventListener('click',()=>{openModel(tModel.id);stepModel(1)});
+
+/* ---------- views + config ---------- */
+function show(v,keep){
+  for(const s of ['write','result','history','stats','models','typing'])$('#'+s).hidden=s!==v;
+  const nv=v==='result'&&!curPast?'write':v==='result'?'history':v==='typing'?'models':v;
+  if(v!=='typing')tStop();
+  if(v==='models'&&!keep){$('#mList').hidden=false;$('#mOne').hidden=true;renderModels()}
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
+  $('#cfg').hidden=v!=='write';document.body.classList.remove('typing');
+  if(v==='history')renderHistory();
+  if(v==='stats')renderStats();
+  if(v==='write'){autosize();drawT1(true)}
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h==='history'||h==='stats'||h==='models')show(h);
+  else if(run.done&&CUR&&!curPast)show('result');
+  else{curPast=false;show('write')}
+}
+addEventListener('hashchange',route);
+$$('header a[data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.dataset.v;if(location.hash!=='#'+v)location.hash=v;else route()}));
+
+function applyCfg(){
+  $$('#cfg [data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[g.dataset.k])===b.dataset.v)));
+  $$('#cfg [data-t]').forEach(b=>{b.classList.toggle('on',!!S[b.dataset.t]);b.setAttribute('aria-pressed',S[b.dataset.t]?'true':'false')});
+  $('#mins').hidden=S.mode!=='timed';$('#qsel').hidden=S.task!==2;
+  ed.spellcheck=!!S.spell;$('#live').classList.toggle('blind',!S.live);
+  for(const k of ['task','mode','min','spell','paste','live'])LS.set(k,S[k]);
+  renderLive();
+}
+$('#cfg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){S[b.dataset.t]=!S[b.dataset.t];applyCfg();return}
+  const g=b.closest('[data-k]');if(!g)return;
+  const k=g.dataset.k,v=k==='task'||k==='min'?+b.dataset.v:b.dataset.v;if(S[k]===v)return;
+  guard(()=>{S[k]=v;applyCfg();if(k==='task')newQ();else{resetRun();ed.focus({preventScroll:true})}},'cfg'+k+v);
+});
+function selChange(k,el){
+  S[k]=el.value;LS.set(k,S[k]);
+  if(run.started&&!run.done&&countWords(ed.value)>0)toast('This applies to your next question (tab + enter).');else newQ();
+}
+$('#qtype').addEventListener('change',e=>selChange('qtype',e.target));
+$('#qtopic').addEventListener('change',e=>selChange('qtopic',e.target));
+$('#newq').addEventListener('click',()=>guard(()=>newQ(),'newq'));
+$('#ownq').addEventListener('click',()=>{$('#own').hidden=!$('#own').hidden;if(!$('#own').hidden)$('#ownText').focus()});
+$('#ownUse').addEventListener('click',()=>{
+  const q=$('#ownText').value.trim();if(q.length<15){toast('Paste the full question first.');return}
+  guard(()=>{$('#own').hidden=true;$('#ownText').value='';newQ({task:S.task,id:'own',t:S.task===2&&S.qtype!=='any'?S.qtype:'',k:'',q})},'own');
+});
+$('#notesBtn').addEventListener('click',()=>{notes.hidden=!notes.hidden;$('#notesBtn').classList.toggle('on',!notes.hidden);if(!notes.hidden)notes.focus()});
+$('#done').addEventListener('click',()=>finish(false));
+
+/* ---------- editor events ---------- */
+ed.addEventListener('input',()=>{if(run.done)return;start();autosize();renderLive();saveDraftSoon();document.body.classList.add('typing')});
+notes.addEventListener('input',()=>{if(run.done)return;start();saveDraftSoon()});
+for(const el of [ed,notes]){
+  el.addEventListener('paste',e=>{if(!S.paste){e.preventDefault();toast('Pasting is off, as in the exam. Turn it on in the settings bar.')}});
+  el.addEventListener('drop',e=>{if(!S.paste){e.preventDefault()}});
+}
+addEventListener('mousemove',()=>document.body.classList.remove('typing'),{passive:true});
+addEventListener('keydown',e=>{
+  if(!$('#typing').hidden){
+    if(e.key==='Tab'){e.preventDefault();tReset();return}
+    if(document.activeElement!==tIn&&!tDone&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)tIn.focus({preventScroll:true});
+    return;
+  }
+  const a=document.activeElement,inEd=a===ed||a===notes,free=inEd||!a||a===document.body;
+  if(inEd&&e.getModifierState)$('#caps').hidden=!e.getModifierState('CapsLock');
+  if(e.key==='Tab'&&!e.shiftKey&&inEd&&!$('#write').hidden){e.preventDefault();tabAt=Date.now();return}
+  if(e.key==='Enter'&&tabAt&&Date.now()-tabAt<1200&&inEd){e.preventDefault();tabAt=0;guard(()=>newQ(),'tab');return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&inEd&&!run.done){e.preventDefault();finish(false);return}
+  if(e.key==='Escape'){document.body.classList.remove('typing');if(inEd)a.blur()}
+});
+addEventListener('resize',()=>{if(!$('#write').hidden)autosize()});
+
+/* ---------- result actions ---------- */
+$('#again').addEventListener('click',()=>{if(curPast){location.hash='write'}newQ()});
+$('#redo').addEventListener('click',()=>{
+  const r=CUR;if(!r)return;
+  if(r.task!==S.task){S.task=r.task;applyCfg()}
+  newQ({task:r.task,id:r.qid,t:r.qtype,k:r.topic,q:r.q});
+  toast('Same question again. Use the feedback and aim to fix your top mistakes.');
+});
+$('#copy').addEventListener('click',async()=>{
+  const t=copyText(CUR);
+  try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into your IELTS project chat for full marking.')}
+  catch(e){const b=$('#copyBox');b.value=t;b.hidden=false;b.focus();b.select();toast('Select all and copy the text below.')}
+});
+$('#mark').addEventListener('click',mark);
+$('#showEssay').addEventListener('click',()=>{const p=$('#rEssay');p.hidden=!p.hidden;p.textContent=CUR.text+(CUR.notes?'\n\n— plan notes —\n'+CUR.notes:'');$('#showEssay').textContent=p.hidden?'show my answer':'hide my answer'});
+$('#back').addEventListener('click',()=>{curPast=false;show('history')});
+let delArm=0;
+$('#del').addEventListener('click',async()=>{
+  if(Date.now()-delArm>3000){delArm=Date.now();$('#del').textContent='select again to delete';return}
+  const id=CUR.id;CUR=null;curPast=false;await deleteRec(id);toast('Deleted.');show('history');
+});
+
+/* ---------- start ---------- */
+fillSelects();applyCfg();
+const dr=LS.get('draft',null);
+if(dr&&dr.q&&(dr.text||'').trim()){
+  Q=dr.q;S.task=Q.task;if(dr.mode)S.mode=dr.mode;if(dr.min)S.min=dr.min;applyCfg();
+  ed.value=dr.text;notes.value=dr.notes||'';notes.hidden=!notes.value;
+  run.acc=dr.acc||0;run.started=run.acc>0;run.ts=dr.ts||[];run.tw=dr.tw||[];run.last=run.ts.length?run.ts[run.ts.length-1]:0;
+  renderQ();$('#done').hidden=!run.started;
+  toast('Your unfinished answer is back. The clock continues when you type.',5000);
+}else{Q=pickQ();renderQ()}
+route();renderLive();autosize();
+if(SBMODE)connectSupabase();else connectClaude();
+connectSample();
+}
+</script>
+</body>
+</html>
