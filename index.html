@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>band8 IELTS writing trainer</title>
-<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode, plus word games: a 60-second synonym rush, a sentence-rewriting boss battle and flip flashcards. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
+<meta name="claude:search" content="An IELTS trainer for all four skills, with a typing-test style essay writer similar to Monkeytype. A Today page shows a score report with band rulers for listening, reading, writing and speaking, plus a daily mission. Games include a spelling dictation, a true/false/not given court, a speaking cue card timer and an error hunt. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode, plus word games: a 60-second synonym rush, a sentence-rewriting boss battle and flip flashcards. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#15161a);--pn:light-dark(#ebebe7,#1f2026);--ln:light-dark(#dcdcd6,#2c2e36);--ink:light-dark(#1a1b1f,#e9e7e2);--sub:light-dark(#72757e,#878a95);--dim:light-dark(#b8b9bf,#474a54);--acc:light-dark(#d63e1c,#ff7354);--ok:light-dark(#1f7a3a,#6fd38a);--warn:light-dark(#b37700,#eebc4a);--bad:light-dark(#c4242b,#ff6b70);--k0:var(--acc);--k1:light-dark(#2363c9,#73a7ff);--k2:light-dark(#7a4fe0,#b39bff);--k3:light-dark(#b37700,#eebc4a);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:Lexend,system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#15161a);--pn:light-dark(#ebebe7,#1f2026);--ln:light-dark(#dcdcd6,#2c2e36);--ink:light-dark(#1a1b1f,#e9e7e2);--sub:light-dark(#72757e,#878a95);--dim:light-dark(#b8b9bf,#474a54);--acc:light-dark(#d63e1c,#ff7354);--ok:light-dark(#1f7a3a,#6fd38a);--warn:light-dark(#b37700,#eebc4a);--bad:light-dark(#c4242b,#ff6b70);--k0:var(--acc);--k1:light-dark(#2363c9,#73a7ff);--k2:light-dark(#7a4fe0,#b39bff);--k3:light-dark(#b37700,#eebc4a);--cl:light-dark(#1d6fb8,#6db3ff);--cr:light-dark(#6a4bd6,#b49dff);--cs:light-dark(#8f5a00,#f2c14e);--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:Lexend,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
@@ -35,6 +35,7 @@ nav{display:flex;flex-wrap:wrap}
 nav a{color:var(--sub);text-decoration:none;padding:10px 11px;min-height:44px;display:inline-flex;align-items:center;border-radius:9px}
 nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:7px}
 .sp{flex:1}
+@media(max-width:480px){nav{margin-left:-7px}nav a{padding:10px 7px}}
 .store{font-size:13px;color:var(--sub);margin-right:8px}
 #authBtn{background:var(--pn);color:var(--ink)}
 #authBox{background:var(--pn);border-radius:12px;padding:14px 16px;margin-top:8px;max-width:520px;margin-left:auto}
@@ -44,12 +45,12 @@ nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-de
 .fade{transition:opacity .3s}body.typing .fade{opacity:0;pointer-events:none}
 </style>
 <header class="fade">
-  <a class="logo" href="#write" data-v="write"><i></i>band8</a>
+  <a class="logo" href="#home" data-v="home"><i></i>band8</a>
   <nav>
+    <a href="#home" data-v="home">today</a>
     <a href="#write" data-v="write">write</a>
     <a href="#models" data-v="models">models</a>
     <a href="#games" data-v="games">games</a>
-    <a href="#history" data-v="history">history</a>
     <a href="#stats" data-v="stats">progress</a>
   </nav>
   <span class="sp"></span>
@@ -62,6 +63,55 @@ nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-de
   <div><input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email"><button id="authSend" type="submit">send link</button></div>
   <p id="authMsg" class="sub"></p>
 </form>
+
+<style>
+#home h1{margin:30px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;margin-top:18px;align-items:stretch}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.mission{background:var(--sk);color:var(--bg);border-radius:22px;padding:26px 24px;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.mission small{font-size:15px;opacity:.9}
+.mission b{font:600 clamp(32px,4.4vw,46px)/1.04 var(--sans);letter-spacing:-.02em}
+.mission p{margin:0;font-size:17px;line-height:1.45;max-width:36ch}
+.mission .done{font-weight:600}
+.mission .tip{margin-top:auto;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--bg) 35%,transparent);font-size:15px}.mission .tip b{display:block;font:600 14px/1.3 var(--sans);letter-spacing:0;margin-bottom:2px;opacity:.85}
+.mission .tip+button{margin-top:6px}
+.mission button{margin-top:auto;align-self:flex-start;background:var(--bg);color:var(--ink);font-weight:500;padding:12px 20px;border-radius:12px}
+.mission button:hover{color:var(--ink);filter:brightness(1.04)}
+.report{background:var(--pn);border-radius:22px;padding:22px 24px 18px}
+.report h2{margin:0;color:var(--ink);font-size:18px;font-weight:600}
+.report>.sub{font-size:13px;margin:4px 0 6px;max-width:60ch}
+.rrow{display:grid;grid-template-columns:minmax(0,10em) 2.6em minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+@media(max-width:560px){.rrow{grid-template-columns:minmax(0,1fr) 2.6em}.rrow .ruler{grid-column:1/-1}}
+.rrow .nm{font-weight:600;color:var(--sk)}.rrow .nm small{display:block;color:var(--sub);font-size:12px;font-weight:400;margin-top:2px;line-height:1.35}
+.rrow .sc{font:600 28px/1 var(--mono);text-align:right}
+.ruler{position:relative}
+.ruler .seg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;height:16px}
+.ruler .seg i{border-radius:4px}
+.ruler .tg{position:absolute;top:-5px;height:26px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}
+.ruler .nums{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));font:11px/1 var(--mono);color:var(--sub);text-align:right;margin-top:5px}
+.rover{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-top:14px}.rover span:first-child{font-weight:600}.rover b{font:600 34px/1 var(--mono);color:var(--acc)}.rover b.none{color:var(--sub)}.rover .sub{font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week div{position:relative;background:var(--pn);border-radius:14px;padding:12px 6px 10px;text-align:center;font-size:12px;color:var(--sub);box-shadow:inset 0 3px 0 var(--sk)}
+.week b{display:block;font-size:14px;color:var(--ink);font-weight:600}
+.week span{display:block;margin-top:2px;overflow-wrap:anywhere}
+.week .on{background:color-mix(in srgb,var(--sk) 18%,var(--pn))}
+.week .today{outline:2px solid var(--ink);outline-offset:-2px}
+.week .fut{opacity:.55}
+@media(max-width:560px){.week span{display:none}.week div{padding:12px 2px}}
+.week i{position:absolute;top:6px;right:8px;font-style:normal;color:var(--sk);font-weight:700}
+#hDrills button{margin-top:12px;background:var(--acc);color:var(--bg)}
+</style>
+<section id="home">
+  <h1 id="hDate">Today</h1>
+  <div class="hero">
+    <div class="mission" id="hMission"></div>
+    <div class="report" id="hReport"></div>
+  </div>
+  <h2>this week</h2>
+  <div class="week" id="hWeek"></div>
+  <h2>mistakes to hunt</h2>
+  <div id="hDrills"></div>
+</section>
 
 <style>
 #cfg{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;background:var(--pn);border-radius:12px;padding:2px 8px;margin:12px auto 0;width:fit-content;max-width:100%;font-size:14px}
@@ -88,14 +138,14 @@ table.t1{border-collapse:collapse;font-size:15px;min-width:min(100%,420px)}
 .t1 td{font-family:var(--mono)}
 .note{font-size:13px;color:var(--sub);margin-top:6px}
 </style>
-<section id="cfg" class="fade" aria-label="Test settings">
+<section id="cfg" class="fade" aria-label="Test settings" hidden>
   <div class="grp" data-k="task"><button data-v="2">task 2</button><button data-v="1">task 1</button></div>
   <div class="grp" data-k="mode"><button data-v="exam">exam</button><button data-v="timed">timed</button><button data-v="zen">zen</button></div>
   <div class="grp" data-k="min" id="mins"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="60">60</button></div>
   <div class="grp"><button data-t="spell" title="The computer-delivered exam has no spellcheck">spellcheck</button><button data-t="paste" title="Pasting is blocked in the exam">paste</button><button data-t="live">live stats</button></div>
 </section>
 
-<section id="write">
+<section id="write" hidden>
   <div id="qbar" class="fade">
     <span id="qsel"><select id="qtype" aria-label="Essay type"></select> <select id="qtopic" aria-label="Topic"></select></span>
     <button id="newq">new question</button>
@@ -228,12 +278,14 @@ h1{font:600 34px/1.05 var(--sans);margin:34px 0 6px;letter-spacing:-.02em}
 .brow .tr{height:10px;margin:0;background:var(--pn);border-radius:5px;grid-column:auto}.brow b{font:600 14px var(--mono);text-align:right}
 #next{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#next button{background:var(--acc);color:var(--bg)}
 #bandChart,#rushChart{width:100%;max-width:760px;height:200px}
-#sAcct{font-size:15px;max-width:72ch}#sAcct button{background:var(--acc);color:var(--bg);margin-left:6px}
+#sAcct{font-size:15px;max-width:72ch}.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:9px;background:var(--pn);color:var(--ink);text-decoration:none}#sAcct button{background:var(--acc);color:var(--bg);margin-left:6px}
 svg .bl{fill:none;stroke:var(--acc);stroke-width:2.5}svg .bd{fill:var(--acc)}
 </style>
 <section id="stats" hidden>
   <h1>Your progress</h1>
   <p class="sub" id="sAcct"></p>
+  <div class="report" id="sReport" style="margin-top:16px"></div>
+  <p style="margin-top:14px"><a href="#history" class="btnlink">see all your essays</a></p>
   <p class="sub" id="sSub"></p>
   <div class="tiles" id="sTotals"></div>
   <h2>personal bests</h2>
@@ -323,7 +375,7 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 .gprompt.ok{animation:gok .5s}.gprompt.bad{animation:gbad .4s}
 @keyframes gok{0%{background:color-mix(in srgb,var(--ok) 28%,transparent)}100%{background:transparent}}
 @keyframes gbad{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-#rIn,#bIn{display:block;width:100%;max-width:620px;margin:0 auto;background:var(--pn);border:0;border-radius:12px;padding:14px 18px;font:400 22px/1.4 var(--sans);color:var(--ink);text-align:center}
+#rIn,#bIn,#sIn{display:block;width:100%;max-width:620px;margin:0 auto;background:var(--pn);border:0;border-radius:12px;padding:14px 18px;font:400 22px/1.4 var(--sans);color:var(--ink);text-align:center}
 #bIn{text-align:left;font-size:19px;min-height:100px;resize:vertical;max-width:none}
 .gfb{text-align:center;min-height:2.8em;margin-top:14px;color:var(--sub)}.gfb.ok{color:var(--ok)}.gfb.bad{color:var(--bad)}
 .gact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}.gact button{background:var(--pn);color:var(--ink)}.gact .pri{background:var(--acc);color:var(--bg)}
@@ -342,20 +394,65 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 .fcb{transform:rotateY(180deg);box-shadow:inset 0 0 0 2px var(--acc)}
 .fcf b,.fcb b{font:600 clamp(26px,5vw,42px)/1.2 var(--sans);overflow-wrap:anywhere}
 .fc.long .fcf b{font:400 19px/1.6 var(--sans);text-align:left}
+.gsk{margin-top:30px}.gsk h2{color:var(--acc);font-weight:600;font-size:17px;margin:0 0 4px}.gsk .gcards{margin-top:10px}
+.gcard{box-shadow:inset 4px 0 0 var(--acc)}.gcard:hover{box-shadow:inset 4px 0 0 var(--acc),inset 0 0 0 2px var(--acc)}
+.tgl{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--sub);min-height:44px}.mf .tgl input{flex:none;width:18px;height:18px;min-height:0;padding:0;accent-color:var(--acc)}
+.gtrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.gtrio .gsk{display:flex;flex-direction:column}.gtrio .gcards{grid-template-columns:minmax(0,1fr);flex:1}.gtrio .mf{margin-top:10px}.gtrio select{width:100%}
+@media(max-width:860px){.gtrio{grid-template-columns:minmax(0,1fr)}}
+.hrt{color:var(--bad);font-size:24px;letter-spacing:3px}.gsc{font-size:34px;font-weight:600}.gst{color:var(--warn);font-weight:600}
+.ehint{text-align:center;margin-top:26px}
+.esent{font-size:clamp(21px,3.4vw,28px);line-height:1.9;text-align:center;max-width:36ch;margin:10px auto 18px}
+.esent.shake{animation:gbad .4s}
+.tok{font:inherit;color:inherit;background:none;padding:2px 3px;min-height:0;border-radius:8px}
+.tok:hover{background:var(--pn);color:inherit}.tok.hit{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.tok.bad{background:color-mix(in srgb,var(--bad) 18%,transparent)}.tok.fixed{color:var(--ok);font-weight:600}.tok.shown{color:var(--acc);font-weight:600;text-decoration:underline}
+.eopts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.eopts button{background:var(--pn);color:var(--ink);font-size:19px;padding:10px 18px;border-radius:12px}
+.eopts button:hover{box-shadow:inset 0 0 0 2px var(--acc)}
+.tfgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+@media(max-width:760px){.tfgrid{grid-template-columns:minmax(0,1fr)}}
+.tfp{background:var(--pn);border-radius:18px;padding:18px 20px;font-size:16.5px;line-height:1.75;margin:0}.tfp h3{margin:0 0 8px;font-size:18px}
+.tfp span{border-radius:4px;padding:2px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}.tfp.pick span{cursor:pointer;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--acc) 45%,transparent)}.tfp.pick span:hover{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.tfp span.ev{background:color-mix(in srgb,var(--acc) 26%,transparent)}.tfp span.wrong{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+#tfStmt{font-size:21px;line-height:1.45;margin:8px 0 16px}
+.tfv{display:grid;gap:8px}.tfv button{display:flex;justify-content:space-between;align-items:center;background:var(--pn);color:var(--ink);font-size:17px;padding:12px 16px;border-radius:12px;text-align:left}
+.tfv button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--acc)}.tfv button:disabled{opacity:1}.tfv button.right{background:var(--acc);color:var(--bg)}.tfv button.wrongv{background:color-mix(in srgb,var(--bad) 25%,var(--pn))}
+.tfq .gfb{text-align:left}.tfq .gact{justify-content:flex-start}
+.play{display:grid;place-items:center;width:96px;height:96px;margin:18px auto 10px;border-radius:50%;background:var(--acc);color:var(--bg)}.play:hover{color:var(--bg);filter:brightness(1.08)}.play:disabled{opacity:.35}
+.cuecard{background:var(--pn);border-radius:18px;padding:20px 22px;margin-top:22px;box-shadow:inset 4px 0 0 var(--acc)}.cuecard b{display:block;font-size:21px;line-height:1.35;margin-bottom:8px}.cuecard ul{margin:6px 0 0;padding-left:20px;font-size:17px;line-height:1.6}
+#cuNotes{display:block;width:100%;min-height:120px;margin-top:14px;background:var(--pn);border:0;border-radius:12px;padding:12px 14px;font:15px/1.5 var(--mono);color:var(--ink);resize:vertical}
+.cul{font-size:18px;line-height:1.6;margin-top:16px;min-height:3em;color:var(--ink)}
+.mic{color:var(--bad);font-size:15px;animation:blink 1.2s steps(1) infinite}
+#cuRes{margin-top:22px}#cuRes details{margin-top:14px}#cuRes summary{cursor:pointer;color:var(--sub)}#cuRes .pri,#cuRes .ract button.pri{background:var(--acc);color:var(--bg)}
 #gEndBig{font:600 60px/1.05 var(--mono);color:var(--acc);margin-top:34px}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.conf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf 1.8s ease-in forwards}
 @keyframes cf{to{top:105%;transform:rotate(720deg) translateX(40px)}}
 </style>
 <section id="games" hidden>
   <div id="gHub">
-    <h1>Word games</h1>
-    <p class="sub" style="max-width:70ch">Paraphrasing is the skill behind every IELTS introduction. Type your answer, press enter, and the game tells you straight away whether it works.</p>
-    <div class="gcards">
-      <button class="gcard" data-mode="rush"><b>Synonym Rush</b><span>60 seconds and 3 hearts. Type a better word or phrase for each prompt, and build combos for extra points. Tab skips.</span><small id="gBestRush"></small></button>
-      <button class="gcard" data-mode="boss"><b>Paraphrase Boss</b><span>Echo the monster repeats everything. Rewrite 5 sentences with the same meaning in new words: every star hits Echo, but copied words heal it.</span><small id="gBestBoss"></small></button>
-      <button class="gcard" data-mode="cards"><b>Flashcards</b><span>20 cards a round. Guess, flip, and say if you knew it. Cards you miss come back first next time, until you know them all.</span><small id="gBestCards"></small></button>
+    <h1>Games</h1>
+    <p class="sub" style="max-width:70ch">Short games for each IELTS skill. Each one trains a way the exam gives or takes marks.</p>
+    <div class="gsk"><h2>Writing and grammar</h2>
+      <div class="gcards">
+        <button class="gcard" data-mode="err"><b>Error Hunter</b><span>Find the hidden mistake in each sentence, then choose the fix. The mistakes come from your Writing Log.</span><small id="gBestErr"></small></button>
+        <button class="gcard" data-mode="rush"><b>Synonym Rush</b><span>60 seconds and 3 hearts. Type a better word or phrase for each prompt, and build combos. Tab skips.</span><small id="gBestRush"></small></button>
+        <button class="gcard" data-mode="boss"><b>Paraphrase Boss</b><span>Echo the monster repeats everything. Rewrite 5 sentences in new words: every star hits Echo, but copied words heal it.</span><small id="gBestBoss"></small></button>
+        <button class="gcard" data-mode="cards"><b>Flashcards</b><span>20 cards a round. Guess, flip, and say if you knew it. Missed cards come back first next time.</span><small id="gBestCards"></small></button>
+      </div>
+      <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">Synonym Rush: all word sets</option><option value="formal">Synonym Rush: informal → formal</option><option value="syn">Synonym Rush: academic synonyms</option><option value="colloc">Synonym Rush: collocations</option><option value="link">Synonym Rush: linking words</option></select><select id="gDeck" aria-label="Flashcard deck"><option value="phrases">flashcards: phrases from model essays</option><option value="formal">flashcards: informal → formal</option><option value="syn">flashcards: academic synonyms</option><option value="colloc">flashcards: collocations</option><option value="link">flashcards: linking words</option></select></div>
     </div>
-    <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">all word sets</option><option value="formal">informal → formal</option><option value="syn">academic synonyms</option><option value="colloc">collocations</option><option value="link">linking words</option></select><select id="gDeck" aria-label="Flashcard deck"><option value="phrases">flashcards: phrases from model essays</option><option value="formal">flashcards: informal → formal</option><option value="syn">flashcards: academic synonyms</option><option value="colloc">flashcards: collocations</option><option value="link">flashcards: linking words</option></select><button id="gSound">sound on</button></div>
+    <div class="gtrio">
+    <div class="gsk" style="--acc:var(--cr)"><h2>Reading</h2>
+      <div class="gcards"><button class="gcard" data-mode="tf"><b>T/F/NG Court</b><span>You are the judge. Decide if each statement is true, false or not given, then point to the sentence that proves it.</span><small id="gBestTf"></small></button></div>
+    </div>
+    <div class="gsk" style="--acc:var(--cl)"><h2>Listening</h2>
+      <div class="gcards"><button class="gcard" data-mode="spell"><b>Spell Catcher</b><span>Names, postcodes, numbers, dates and prices, read once in British and other accents. One wrong letter costs a heart.</span><small id="gBestSpell"></small></button></div>
+      <div class="mf"><select id="spRate" aria-label="Speaking speed"><option value="1">normal speed</option><option value="1.1">1.1× speed (harder)</option><option value="0.9">0.9× speed (easier)</option></select><label class="tgl"><input type="checkbox" id="spReplay"> allow one replay, for half points</label></div>
+    </div>
+    <div class="gsk" style="--acc:var(--cs)"><h2>Speaking</h2>
+      <div class="gcards"><button class="gcard" data-mode="cue"><b>Cue Card Countdown</b><span>One minute to plan and two minutes to talk. See your pace, filler words and linking phrases.</span><small id="gBestCue"></small></button></div>
+    </div>
+    </div>
+    <div class="mf"><button id="gSound">sound on</button></div>
   </div>
   <div id="gRush" hidden>
     <div class="ghead"><span id="rHearts" aria-label="hearts"></span><span id="rScore">0</span><span id="rCombo"></span><span id="rTimeT">60s</span></div>
@@ -381,6 +478,44 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
     <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card"><div class="fci"><div class="fcf"><small id="cHint" class="sub"></small><b id="cFront"></b><span class="sub">space or tap to flip</span></div><div class="fcb"><b id="cBack"></b><span id="cMore" class="sub"></span></div></div></div>
     <div class="gact"><button id="cNo">didn't know (←)</button><button id="cYes" class="pri">knew it (→)</button><button id="cQuit">end</button></div>
   </div>
+  <div id="gErr" hidden>
+    <div class="ghead"><span id="eLives" class="hrt"></span><span id="eScore" class="gsc">0</span><span id="eStreak" class="gst"></span><span id="eProg" style="margin-left:auto"></span></div>
+    <div class="gbar"><i id="eBar"></i></div>
+    <p class="sub ehint" id="eHint"></p>
+    <p class="esent" id="eSent"></p>
+    <div class="eopts" id="eOpts"></div>
+    <div id="eFb" class="gfb" role="status"></div>
+    <div class="gact"><button id="eNext" class="pri" hidden>next</button><button id="eQuit">end game</button></div>
+  </div>
+  <div id="gTf" style="--acc:var(--cr)" hidden>
+    <div class="ghead"><span id="tfLives" class="hrt"></span><span id="tfScore" class="gsc">0</span><span id="tfStreak" class="gst"></span><span id="tfProg" style="margin-left:auto"></span></div>
+    <div class="gbar"><i id="tfBar"></i></div>
+    <div class="tfgrid">
+      <article class="tfp" id="tfPass"></article>
+      <div class="tfq"><small class="sub" id="tfStep"></small><p id="tfStmt"></p>
+        <div class="tfv"><button data-v="T">True <kbd>T</kbd></button><button data-v="F">False <kbd>F</kbd></button><button data-v="NG">Not given <kbd>N</kbd></button></div>
+        <div id="tfFb" class="gfb" role="status"></div>
+        <div class="gact"><button id="tfNext" class="pri" hidden>next</button><button id="tfQuit">end game</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="gSp" style="--acc:var(--cl)" hidden>
+    <div class="ghead"><span id="sLives" class="hrt"></span><span id="sScore" class="gsc">0</span><span id="sStreak" class="gst"></span><span id="sProg" style="margin-left:auto"></span></div>
+    <div class="gbar"><i id="sBar"></i></div>
+    <div class="gprompt"><small id="sAsk"></small><button id="sPlay" class="play" aria-label="Play the recording"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><small id="sPlayNote" class="sub"></small></div>
+    <form id="sForm"><input id="sIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="type what you hear"></form>
+    <div id="sFb" class="gfb" role="status"></div>
+    <div class="gact"><button id="sNext" class="pri" hidden>next</button><button id="sQuit">end game</button></div>
+  </div>
+  <div id="gCue" style="--acc:var(--cs)" hidden>
+    <div class="ghead"><span id="cuPhaseT"></span><span id="cuMic" class="mic" hidden>● recording</span><span id="cuTime" class="gsc" style="margin-left:auto">1:00</span></div>
+    <div class="gbar"><i id="cuBar"></i></div>
+    <div class="cuecard"><b id="cuTitle"></b><small class="sub">You should say:</small><ul id="cuBullets"></ul></div>
+    <textarea id="cuNotes" hidden placeholder="Notes for your talk (they are not scored)" aria-label="Notes"></textarea>
+    <p id="cuLive" class="cul" hidden aria-live="polite"></p>
+    <div class="gact"><button id="cuGo" class="pri">start 1-minute prep</button><button id="cuQuit">end</button></div>
+    <div id="cuRes" hidden></div>
+  </div>
   <div id="gEnd" hidden>
     <div id="gEndBig"></div><p id="gEndSub" class="sub"></p>
     <div class="tiles" id="gEndTiles"></div>
@@ -394,7 +529,7 @@ footer{margin-top:50px;font-size:13px;color:var(--sub);text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:min(92vw,560px);z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<footer class="fade">Model answers and band estimates are written by Claude; band estimates are not official IELTS scores. The computer-delivered exam has no spellcheck, so it is off here by default.</footer>
+<footer class="fade">Model answers, band estimates and speaking feedback come from Claude. Estimates are a rough guide, not official IELTS scores. The computer-delivered exam has no spellcheck, so it is off here by default.</footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -656,7 +791,7 @@ function resetRun(){
 }
 function newQ(q){
   Q=q||pickQ();resetRun();renderQ();curPast=false;CUR=null;
-  if(['#history','#stats','#models','#games'].includes(location.hash))location.hash='write';else show('write');
+  if(location.hash!=='#write')location.hash='write';else show('write');
   ed.focus({preventScroll:true});
 }
 function guard(fn,key){
@@ -720,7 +855,7 @@ const SBMODE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
 let BE=null,SB=null,SBUSER=null;
 function setStore(s){$('#store').textContent={account:'saved to your account',local:'saved in this browser',loading:'connecting…',slow:'still connecting…',signedout:'saved in this browser · sign in to sync',dberror:'saved in this browser (database not ready)'}[s]||s}
 function pendingSet(list){LS.set('pending',list)}
-function refreshViews(){if(!$('#history').hidden)renderHistory();if(!$('#stats').hidden)renderStats();if(!$('#models').hidden&&!$('#mList').hidden)renderModels()}
+function refreshViews(){if(!$('#home').hidden)renderHome();if(!$('#history').hidden)renderHistory();if(!$('#stats').hidden)renderStats();if(!$('#models').hidden&&!$('#mList').hidden)renderModels()}
 async function saveRec(rec){
   recs=[rec,...recs.filter(e=>e.id!==rec.id)];
   if(BE){try{await BE.put(rec);return}catch(e){console.warn(e);toast('Could not reach your account, so this was saved in this browser.')}}
@@ -970,7 +1105,10 @@ function renderStats(){
   const mostW=ex.length?ex.reduce((a,b)=>b.words>a.words?b:a):null,fastest=fast.length?fast.reduce((a,b)=>b.wpm>a.wpm?b:a):null;
   $('#sPb').innerHTML=tile('most words, 40-min exam',mostW?mostW.words:'–',mostW?dShort(mostW.at):'')+tile('fastest wpm',fastest?fastest.wpm.toFixed(1):'–',fastest?dShort(fastest.at):'')+tile('best band estimate',bestB!=null?fmtN(bestB):'–','')+tile('longest streak',st.best+(st.best===1?' day':' days'),'');
   const GM=recs.filter(r=>r.kind==='game'),rr=GM.filter(r=>r.mode==='rush').sort((a,b)=>a.at-b.at),bb=GM.filter(r=>r.mode==='boss'),known=Object.values(cardLast()).filter(v=>v===1).length;
-  $('#sGames').innerHTML=tile('Synonym Rush best',rr.length?gBest('rush'):'–',rr.length?`${rr.length} game${rr.length>1?'s':''} played`:'')+tile('Paraphrase Boss best',bb.length?gBest('boss'):'–',bb.length?`Echo defeated ${bb.filter(r=>r.win).length} of ${bb.length} times`:'')+tile('flashcards known',known,known?'right the last time you saw them':'');
+  $('#sReport').innerHTML=reportHTML();
+  const gacc=m=>{const rs=GM.filter(r=>r.mode===m&&r.total),ok=rs.reduce((s,r)=>s+r.correct,0),n=rs.reduce((s,r)=>s+r.total,0);return n?`${Math.round(ok/n*100)}% right over ${rs.length} game${rs.length>1?'s':''}`:''};
+  const cues=GM.filter(r=>r.mode==='cue');
+  $('#sGames').innerHTML=tile('Error Hunter best',gBest('err')||'–',gacc('err'))+tile('T/F/NG Court best',gBest('tf')||'–',gacc('tf'))+tile('Spell Catcher best',gBest('spell')||'–',gacc('spell'))+tile('cue cards spoken',cues.length,cues.length?`best fluency score ${Math.max(...cues.map(r=>r.score))}`:'')+tile('Synonym Rush best',rr.length?gBest('rush'):'–',rr.length?`${rr.length} game${rr.length>1?'s':''} played`:'')+tile('Paraphrase Boss best',bb.length?gBest('boss'):'–',bb.length?`Echo defeated ${bb.filter(r=>r.win).length} of ${bb.length} times`:'')+tile('flashcards known',known,known?'right the last time you saw them':'');
   // heat
   const cnt={};for(const e of recs){const k=dkey(e.at);cnt[k]=(cnt[k]||0)+1}
   const today=new Date();today.setHours(12,0,0,0);const dow=(today.getDay()+6)%7;
@@ -1184,22 +1322,22 @@ function loadGames(){return GD?Promise.resolve(GD):fetch('games.json?v=1').then(
 function beep(notes){if(!gSound||!gAudio)return;try{let t=gAudio.currentTime;for(const [f,d] of notes){const o=gAudio.createOscillator(),g=gAudio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(gAudio.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
 function confetti(){const box=document.createElement('div');box.className='conf';for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=`var(--k${i%4})`;s.style.animationDelay=Math.random()*.4+'s';box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),2400)}
 const gBest=mode=>recs.filter(r=>r.kind==='game'&&r.mode===mode).reduce((m,r)=>Math.max(m,r.score||0),0);
-function gPanel(id){for(const p of ['gHub','gRush','gBoss','gCards','gEnd'])$('#'+p).hidden=p!==id}
-function gStop(){if(G&&G.timer)clearInterval(G.timer);G=null}
+function gPanel(id){for(const p of ['gHub','gRush','gBoss','gCards','gErr','gTf','gSp','gCue','gEnd'])$('#'+p).hidden=p!==id}
+function gStop(){if(G){if(G.timer)clearInterval(G.timer);if(G.stop)try{G.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}G=null}
 function gHub(){
   gStop();gPanel('gHub');const br=gBest('rush'),bb=gBest('boss');
-  $('#gBestRush').textContent=br?`best score ${br}`:'';const cl=Object.values(cardLast()).filter(v=>v===1).length;$('#gBestCards').textContent=cl?`${cl} cards known`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
+  $('#gBestRush').textContent=br?`best score ${br}`:'';for(const [id,m] of [['gBestErr','err'],['gBestTf','tf'],['gBestSpell','spell']]){const b=gBest(m);$('#'+id).textContent=b?`best score ${b}`:''}const nc=recs.filter(r=>r.kind==='game'&&r.mode==='cue').length;$('#gBestCue').textContent=nc?`${nc} card${nc>1?'s':''} spoken`:'';const cl=Object.values(cardLast()).filter(v=>v===1).length;$('#gBestCards').textContent=cl?`${cl} cards known`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
 }
 async function gStart(mode){
   if(!gAudio){try{gAudio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   try{if(gAudio)gAudio.resume()}catch(e){}
   try{await loadGames()}catch(e){toast('Could not load the games. Refresh the page to try again.');return}
-  if(mode==='rush')rushStart();else if(mode==='cards')cardsStart();else bossStart();
+  ({rush:rushStart,cards:cardsStart,boss:bossStart,err:errStart,tf:tfStart,spell:spStart,cue:cueStart})[mode]();
 }
-function gEndShow(big,sub,tiles,review,mode){
+function gEndShow(big,sub,tiles,review,mode,heading='words to review'){
   gPanel('gEnd');$('#gEndBig').textContent=big;$('#gEndSub').textContent=sub;
   $('#gEndTiles').innerHTML=tiles.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
-  $('#gReview').innerHTML=review.length?'<h2>words to review</h2>'+review.map(([a,b])=>`<div class="mk"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'';
+  $('#gReview').innerHTML=review.length?`<h2>${heading}</h2>`+review.map(([a,b])=>`<div class="mk"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'';
   $('#gAgain').dataset.mode=mode;$('#gAgain').focus({preventScroll:true});scrollTo({top:0});
 }
 // Synonym Rush
@@ -1339,6 +1477,321 @@ $('#fc').addEventListener('click',cardFlip);
 $('#cYes').addEventListener('click',()=>cardMark(true));
 $('#cNo').addEventListener('click',()=>cardMark(false));
 $('#cQuit').addEventListener('click',cardsEnd);
+// Error Hunter
+const ECAT={articles:'articles',capitals:'capital letters',qmarks:'question marks',order:'word order',forms:'word forms',third_s:'third-person -s',unc:'uncountable nouns',prep:'prepositions',modal:'modal verbs',tense:'present simple',subject:'missing subject',splice:'comma splices'};
+// shortcut: the Friday drills from the Writing Log on 16 Dec 2026, copied by hand; update this list when the log changes
+const DRILL=['capitals','articles','qmarks','order','forms'];
+function errStart(){
+  gStop();const miss=new Set(recs.filter(r=>r.kind==='game'&&r.mode==='err').slice(0,6).flatMap(r=>r.missed||[]));
+  const items=GD.err.map(x=>({x,w:Math.random()*(miss.has(x.id)?4:1)*(DRILL.includes(x.c)?2:1)})).sort((a,b)=>b.w-a.w).slice(0,10).map(o=>o.x);
+  G={mode:'err',items,i:0,score:0,lives:3,streak:0,best:0,ok:0,missed:[],cats:{}};
+  gPanel('gErr');errShow();
+}
+const hearts=n=>'♥'.repeat(Math.max(0,n))+'♡'.repeat(Math.max(0,3-n));
+function errHead(){$('#eLives').textContent=hearts(G.lives);$('#eScore').textContent=G.score;$('#eStreak').textContent=G.streak>1?`streak ${G.streak}`:'';$('#eProg').textContent=`${Math.min(G.i+1,G.items.length)} / ${G.items.length}`}
+function errShow(){
+  const it=G.items[G.i],ws=s=>s.split(/\s+/).filter(Boolean);G.step='tap';G.t0=Date.now();
+  const toks=[...ws(it.b).map(w=>[w,0]),[it.w,1],...ws(it.a).map(w=>[w,0])];
+  $('#eSent').innerHTML=toks.map(([w,t],i)=>`<button class="tok"${t?' data-t="1"':''} data-i="${i}">${esc(w)}</button>`).join(' ');
+  $('#eOpts').innerHTML='';$('#eFb').textContent='';$('#eFb').className='gfb';$('#eNext').hidden=true;$('#eHint').textContent='Tap the mistake.';
+  errHead();clearInterval(G.timer);G.timer=setInterval(errTick,100);
+}
+function errTick(){if(!G||G.mode!=='err'||G.step==='done')return;const left=Math.max(0,15000-(Date.now()-G.t0));$('#eBar').style.width=left/150+'%';if(!left)errMiss('Time is up.')}
+function errTap(btn){
+  if(!G||G.mode!=='err'||G.step!=='tap')return;
+  if(!btn.dataset.t){btn.classList.add('bad');return errMiss('That part was correct.')}
+  const it=G.items[G.i];G.step='fix';btn.classList.add('hit');$('#eHint').textContent='Good eye! Now choose the fix (1, 2 or 3).';
+  $('#eOpts').innerHTML=shuffle([it.r,...it.d]).map((o,i)=>`<button data-o="${esc(o)}"><kbd>${i+1}</kbd> ${esc(o)}</button>`).join('');beep(SND.ok);
+}
+function errFix(o){
+  if(!G||G.mode!=='err'||G.step!=='fix')return;const it=G.items[G.i];
+  if(o!==it.r)return errMiss('Not that fix.');
+  G.step='done';clearInterval(G.timer);
+  const left=Math.max(0,15000-(Date.now()-G.t0)),pts=Math.round((100+left/150)*(1+G.streak*.1));
+  G.score+=pts;G.streak++;G.best=Math.max(G.best,G.streak);G.ok++;errCat(it.c,1);
+  errReveal(true);$('#eFb').className='gfb ok';$('#eFb').textContent=`+${pts}. ${it.rule}`;beep(G.streak%5===0?SND.combo:SND.ok);errHead();
+}
+function errMiss(why){
+  const it=G.items[G.i];G.step='done';clearInterval(G.timer);G.lives--;G.streak=0;G.missed.push(it.id);errCat(it.c,0);
+  errReveal(false);$('#eFb').className='gfb bad';$('#eFb').textContent=`${why} The fix is "${it.r}". ${it.rule}`;beep(SND.bad);errHead();
+  const s=$('#eSent');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+}
+function errCat(c,ok){const v=G.cats[c]||[0,0];v[0]+=ok;v[1]++;G.cats[c]=v}
+function errReveal(ok){
+  const t=$('#eSent [data-t]');t.textContent=G.items[G.i].r;t.classList.remove('hit');t.classList.add(ok?'fixed':'shown');$('#eOpts').innerHTML='';
+  const nb=$('#eNext');nb.hidden=false;nb.textContent=G.lives<=0||G.i>=G.items.length-1?'see result':'next sentence';nb.focus({preventScroll:true});
+}
+function errNext(){if(!G||G.mode!=='err'||G.over)return;if(G.lives<=0||G.i>=G.items.length-1)return errEnd();G.i++;errShow()}
+async function errEnd(){
+  if(!G||G.mode!=='err'||G.over)return;G.over=true;clearInterval(G.timer);
+  const n=Object.values(G.cats).reduce((s,v)=>s+v[1],0);if(!n)return gHub();
+  const prev=gBest('err'),weak=Object.entries(G.cats).filter(([,v])=>v[0]<v[1]).map(([c])=>ECAT[c]);
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'err',score:G.score,correct:G.ok,total:n,missed:G.missed,cats:G.cats};
+  gEndShow(String(G.score),(G.score>prev&&prev?'New best score! ':'')+(weak.length?`Keep practising: ${weak.join(', ')}.`:'You fixed every mistake!'),[['fixed',`${G.ok} / ${n}`],['best streak',G.best],['lives left',Math.max(0,G.lives)]],G.missed.map(id=>GD.err.find(x=>x.id===id)).filter(Boolean).map(x=>[x.b+x.r+x.a,x.rule]),'err','sentences to review');
+  if(!G.missed.length){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+$('#eSent').addEventListener('click',e=>{const b=e.target.closest('.tok');if(b)errTap(b)});
+$('#eOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)errFix(b.dataset.o)});
+$('#eNext').addEventListener('click',errNext);
+$('#eQuit').addEventListener('click',errEnd);
+
+// T/F/NG Court
+const VNAME={T:'True',F:'False',NG:'Not given'};
+function tfStart(){
+  gStop();const seen=new Set(recs.filter(r=>r.kind==='game'&&r.mode==='tf').slice(0,4).flatMap(r=>r.seen||[]));
+  let ps=shuffle(GD.tfng.filter(p=>!seen.has(p.id)));if(ps.length<2)ps=shuffle([...GD.tfng]);ps=ps.slice(0,2);
+  G={mode:'tf',q:ps.flatMap(p=>shuffle(p.s.map((s,i)=>({p,s,i})))),i:0,score:0,lives:3,streak:0,best:0,ok:0,ev:0,evN:0,byV:{T:[0,0],F:[0,0],NG:[0,0]},missed:[],seen:ps.map(p=>p.id)};
+  $('#tfPass').dataset.p='';gPanel('gTf');tfShow();
+}
+function tfHead(){$('#tfLives').textContent=hearts(G.lives);$('#tfScore').textContent=G.score;$('#tfStreak').textContent=G.streak>1?`streak ${G.streak}`:'';$('#tfProg').textContent=`${Math.min(G.i+1,G.q.length)} / ${G.q.length}`}
+function tfShow(){
+  const {p,s}=G.q[G.i],pass=$('#tfPass');G.step='verdict';G.t0=Date.now();
+  if(pass.dataset.p!==p.id){pass.innerHTML=`<h3>${esc(p.title)}</h3>`+p.p.map((x,i)=>`<span data-i="${i}">${esc(x.trim())}</span>`).join(' ');pass.dataset.p=p.id}
+  $$('#tfPass span').forEach(x=>x.classList.remove('ev','wrong'));pass.classList.remove('pick');
+  $('#tfStmt').textContent=s.t;$('#tfStep').textContent='Is this statement true, false or not given?';
+  $$('.tfv button').forEach(b=>{b.disabled=false;b.classList.remove('right','wrongv')});
+  $('#tfFb').textContent='';$('#tfFb').className='gfb';$('#tfNext').hidden=true;tfHead();
+  clearInterval(G.timer);G.timer=setInterval(tfTick,200);
+}
+function tfTick(){if(!G||G.mode!=='tf'||G.step!=='verdict')return;const left=Math.max(0,60000-(Date.now()-G.t0));$('#tfBar').style.width=left/600+'%';if(!left)tfVerdict(null)}
+function tfVerdict(v){
+  if(!G||G.mode!=='tf'||G.step!=='verdict')return;const {s}=G.q[G.i];clearInterval(G.timer);
+  $$('.tfv button').forEach(b=>{b.disabled=true;if(b.dataset.v===s.v)b.classList.add('right');else if(b.dataset.v===v)b.classList.add('wrongv')});
+  G.byV[s.v][1]++;
+  if(v===s.v){
+    const left=Math.max(0,60000-(Date.now()-G.t0)),pts=Math.round((100+left/1000)*(1+G.streak*.1));
+    G.score+=pts;G.ok++;G.byV[s.v][0]++;G.streak++;G.best=Math.max(G.best,G.streak);beep(SND.ok);
+    if(s.v==='NG')tfDone(true,`Right: not given. +${pts}. ${s.why}`);
+    else{G.step='evidence';G.evN++;$('#tfPass').classList.add('pick');$('#tfStep').textContent='Correct! Now tap the sentence that proves it, for a bonus.';$('#tfFb').className='gfb ok';$('#tfFb').textContent=`+${pts}`}
+  }else{
+    G.lives--;G.streak=0;G.missed.push(G.q[G.i].p.id+':'+G.q[G.i].i);beep(SND.bad);
+    if(s.e!=null)$(`#tfPass span[data-i="${s.e}"]`).classList.add('ev');
+    tfDone(false,`${v?'Not quite.':'Time is up.'} The answer is ${VNAME[s.v].toLowerCase()}. ${s.why}`);
+  }
+  tfHead();
+}
+function tfEvidence(i){
+  if(!G||G.mode!=='tf'||G.step!=='evidence')return;const {s}=G.q[G.i];$('#tfPass').classList.remove('pick');
+  $(`#tfPass span[data-i="${s.e}"]`).classList.add('ev');
+  if(+i===s.e){G.ev++;G.score+=50;beep(SND.combo);tfDone(true,`Evidence found: +50. ${s.why}`)}
+  else{$(`#tfPass span[data-i="${i}"]`).classList.add('wrong');tfDone(true,`The proof is the highlighted sentence. ${s.why}`)}
+  tfHead();
+}
+function tfDone(ok,msg){G.step='done';$('#tfFb').className='gfb '+(ok?'ok':'bad');$('#tfFb').textContent=msg;const nb=$('#tfNext');nb.hidden=false;nb.textContent=G.lives<=0||G.i>=G.q.length-1?'see result':'next statement';nb.focus({preventScroll:true})}
+function tfNext(){if(!G||G.mode!=='tf'||G.over)return;if(G.lives<=0||G.i>=G.q.length-1)return tfEnd();G.i++;tfShow()}
+async function tfEnd(){
+  if(!G||G.mode!=='tf'||G.over)return;G.over=true;clearInterval(G.timer);
+  const n=Object.values(G.byV).reduce((s,v)=>s+v[1],0);if(!n)return gHub();
+  const prev=gBest('tf'),weak=Object.entries(G.byV).filter(([,v])=>v[1]&&v[0]<v[1]).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1])[0];
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'tf',score:G.score,correct:G.ok,total:n,ev:G.ev,evN:G.evN,byV:G.byV,seen:G.seen,missed:G.missed};
+  gEndShow(String(G.score),(G.score>prev&&prev?'New best score! ':'')+(weak?`Your weakest verdict: ${VNAME[weak[0]].toLowerCase()} (${weak[1][0]} of ${weak[1][1]} right).`:'Every verdict right!'),[['right',`${G.ok} / ${n}`],['evidence found',`${G.ev} / ${G.evN}`],['best streak',G.best]],[],'tf');
+  if(G.ok===n){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+$('#gTf .tfv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tfVerdict(b.dataset.v)});
+$('#tfPass').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s)tfEvidence(s.dataset.i)});
+$('#tfNext').addEventListener('click',tfNext);
+$('#tfQuit').addEventListener('click',tfEnd);
+
+// Spell Catcher
+const SURN=['Thompson','Whitaker','Fitzgerald','Harrington','Gallagher','McAllister','Pemberton','Ashworth','Lockwood','Kingsley','Beaumont','Crawford','Merriweather','Oakley','Pritchard','Radcliffe','Sutcliffe','Tennant','Abbott','Bennett','Cassidy','Dempsey','Ellison','Farrell','Griffiths','Huxley','Jefferson','Kirkwood','Lyndhurst','Moorcroft'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const nw=n=>n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+const ORDS={1:'first',2:'second',3:'third',5:'fifth',8:'eighth',9:'ninth',12:'twelfth',20:'twentieth'};
+const ord=n=>n>20&&n%10?TENS[Math.floor(n/10)]+'-'+ord(n%10):ORDS[n]||nw(n)+'th';
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const PCL='ABCDEFGHJKLMNPRSTUVWXY';
+// letters as an IELTS speaker spells them: "double T" for a repeated letter
+function spellOut(w){const L=w.toUpperCase().replace(/[^A-Z]/g,'').split(''),o=[];for(let i=0;i<L.length;i++){if(L[i]===L[i+1]){o.push('double '+L[i]);i++}else o.push(L[i])}return o.join(', ')}
+function digitsOut(s){return s.split(' ').map(g=>{const d=g.split(''),o=[];for(let i=0;i<d.length;i++){const w=d[i]==='0'?'oh':ONES[+d[i]];if(d[i]===d[i+1]&&d[i+1]!==d[i+2]){o.push('double '+w);i++}else o.push(w)}return o.join(' ')}).join(', ')}
+const charsOut=s=>s.split('').map(c=>/\d/.test(c)?ONES[+c]:c).join(', ');
+function clock(){const h=1+rnd(12),nx=h%12+1,k=rnd(6);return [[h,0,`${nw(h)} o'clock`],[h,15,`quarter past ${nw(h)}`],[h,30,`half past ${nw(h)}`],[h,45,`quarter to ${nw(nx)}`],[h,10,`ten past ${nw(h)}`],[h,40,`twenty to ${nw(nx)}`]][k]}
+const hm=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
+function spItem(t){
+  if(t==='name'){const n=pick(SURN);return {t,k:'spelling names',ask:"Write the speaker's surname.",say:`My surname's ${n}. That's ${spellOut(n)}.`,ans:n,show:n,tip:'Every letter counts: one wrong letter loses the mark.'}}
+  if(t==='post'){const a=pick(PCL)+pick(PCL)+(1+rnd(9)),b=rnd(10)+pick(PCL)+pick(PCL);return {t,k:'postcodes',ask:'Write the postcode.',say:`The postcode is ${charsOut(a)}... ${charsOut(b)}.`,ans:a+' '+b,show:a+' '+b}}
+  if(t==='phone'){const p='07'+(100+rnd(900))+' '+(100+rnd(900))+' '+(100+rnd(900));return {t,k:'phone numbers',ask:'Write the phone number.',say:`You can call me on ${digitsOut(p)}.`,ans:p,show:p,tip:'"Oh" means zero, and "double" means the same digit twice.'}}
+  if(t==='date'){const d=1+rnd(28),m=rnd(12);return {t,k:'dates',ask:'Write the date the course starts.',say:`The course starts on the ${ord(d)} of ${MONTHS[m]}.`,ans:{d,m},show:`${d} ${MONTHS[m]}`}}
+  if(t==='time'){const [h,m,w]=clock();return {t,k:'times',ask:'Write the time.',say:`The tour begins at ${w}.`,ans:{h,m},show:hm(h,m)}}
+  if(t==='price'){const p=5+rnd(91),c=pick([0,0,50,25,75,99]);return {t,k:'prices',ask:'Write the price.',say:`It costs ${nw(p)} pounds${c?' '+nw(c):''}.`,ans:p+c/100,show:'£'+p+(c?'.'+String(c).padStart(2,'0'):'')}}
+  // the speaker changes their mind: the final answer counts, as in Part 1 distractors
+  const v=rnd(3),tip='Listen to the end: speakers often correct themselves.';
+  if(v===0){const [x,y]=shuffle([...WDAYS]);return {t:'cday',k:'changed answers',ask:'Which day is the class?',say:`The class is on ${x}. Oh, sorry, no. It's been moved to ${y}.`,ans:y,show:y,tip}}
+  if(v===1){const x=13+rnd(7),y=(x-10)*10;return {t:'cprice',k:'changed answers',ask:'How much is the ticket?',say:`The ticket is ${nw(x)} pounds. No, wait, I'm reading the wrong line. It's ${nw(y)} pounds.`,ans:y,show:'£'+y,tip:tip+' "Thirteen" and "thirty" sound alike, so listen for the stress.'}}
+  let a=clock(),b=clock();while(b[0]===a[0]&&b[1]===a[1])b=clock();
+  return {t:'ctime',k:'changed answers',ask:'What time will they meet?',say:`Let's meet at ${a[2]}. Actually, could we make it ${b[2]}? That's better for me.`,ans:{h:b[0],m:b[1]},show:hm(b[0],b[1]),tip};
+}
+function spCheck(it,v){
+  const s=String(v||'').trim();
+  if(it.t==='name')return s.toLowerCase().replace(/\s/g,'')===it.ans.toLowerCase();
+  if(it.t==='post')return s.toUpperCase().replace(/\s/g,'')===it.ans.replace(/\s/g,'');
+  if(it.t==='phone')return s.replace(/\D/g,'')===it.ans.replace(/\D/g,'');
+  if(it.t==='cday')return s.toLowerCase()===it.ans.toLowerCase();
+  if(it.t==='price'||it.t==='cprice'){const n=parseFloat(s.replace(/£/g,'').replace(/\s*pounds?\s*/i,'.').replace(/[\s,]/g,''));return Math.abs(n-it.ans)<.001}
+  if(it.t==='date'){
+    const sl=s.match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})/);if(sl)return +sl[1]===it.ans.d&&+sl[2]===it.ans.m+1;
+    const d=s.match(/\d{1,2}/),mi=(s.toLowerCase().match(/[a-z]{3,}/g)||[]).map(w=>MONTHS.findIndex(M=>M.toLowerCase().startsWith(w.slice(0,3)))).find(i=>i>=0);
+    return !!d&&+d[0]===it.ans.d&&mi===it.ans.m;
+  }
+  const m=s.match(/(\d{1,2})\s*[:.]\s*(\d{2})/)||s.match(/^(\d{1,2})\s*(am|pm|o'?clock)?$/i);if(!m)return false;
+  return +m[1]%12===it.ans.h%12&&(m[2]&&/\d/.test(m[2])?+m[2]:0)===it.ans.m;
+}
+let VOICES=[],TTS=null;
+function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}}
+try{loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}
+const ACC={GB:'British',AU:'Australian',IE:'Irish',NZ:'New Zealand',CA:'Canadian',US:'American',IN:'Indian',ZA:'South African'};
+// IELTS recordings use mostly British and Australian voices, so those come first when the browser has them
+function pickVoice(){const pref=VOICES.filter(v=>/GB|AU|NZ|IE|CA/i.test(v.lang));const pool=pref.length?pref:VOICES;return pool.length?pick(pool):null}
+const accentOf=v=>v?(ACC[(v.lang.split(/[-_]/)[1]||'').toUpperCase()]||'English')+' accent':'Claude voice';
+function sayIt(text,voice,rate){
+  if(voice)return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=rate;u.onend=()=>res(true);u.onerror=()=>res(false);speechSynthesis.speak(u)}catch(e){res(false)}});
+  if(TTS)return TTS.speak(text,{rate,language:'en'}).then(()=>true,()=>false);
+  return Promise.resolve(false);
+}
+function spStart(){
+  gStop();loadVoices();
+  if(!VOICES.length&&!TTS){toast("This browser has no English voice to read the items aloud. Try Chrome, Edge or Safari.",6000);return}
+  const types=shuffle(['name','name','name','post','phone','date','time','price','change','change']);
+  G={mode:'spell',items:types.map(spItem),i:0,score:0,lives:3,streak:0,best:0,ok:0,byT:{},missed:[],rate:+$('#spRate').value,replay:$('#spReplay').checked};
+  gPanel('gSp');spShow();
+}
+function spHead(){$('#sLives').textContent=hearts(G.lives);$('#sScore').textContent=G.score;$('#sStreak').textContent=G.streak>1?`streak ${G.streak}`:'';$('#sProg').textContent=`${Math.min(G.i+1,G.items.length)} / ${G.items.length}`;$('#sBar').style.width=G.i/G.items.length*100+'%'}
+function spShow(){
+  const it=G.items[G.i];it.voice=pickVoice();G.step='listen';G.plays=0;
+  $('#sAsk').textContent=it.ask;$('#sIn').value='';$('#sIn').disabled=true;$('#sFb').textContent='';$('#sFb').className='gfb';$('#sNext').hidden=true;
+  $('#sPlay').disabled=false;$('#sPlayNote').textContent=G.replay?'Press play. You can hear it twice, for half points the second time.':'Press play. You will hear it once, as in the exam.';spHead();$('#sPlay').focus({preventScroll:true});
+}
+async function spPlay(){
+  if(!G||G.mode!=='spell'||G.step==='done')return;const it=G.items[G.i],max=G.replay?2:1;if(G.plays>=max)return;
+  G.plays++;$('#sPlay').disabled=true;$('#sIn').disabled=false;$('#sIn').focus({preventScroll:true});$('#sPlayNote').textContent='Listening…';
+  const ok=await sayIt(it.say,it.voice,G.rate),g=G;if(!g||g.mode!=='spell'||g.items[g.i]!==it||g.step==='done')return;
+  if(!ok)g.plays--;
+  $('#sPlayNote').textContent=ok?'Type your answer, then press enter.':'The voice did not play. Check your sound and press play again.';
+  $('#sPlay').disabled=g.plays>=max;
+}
+function spAnswer(){
+  if(!G||G.mode!=='spell'||G.step==='done'||!G.plays)return;const it=G.items[G.i],v=$('#sIn').value.trim();if(!v)return;
+  G.step='done';try{speechSynthesis.cancel()}catch(e){}
+  const ok=spCheck(it,v),bt=G.byT[it.k]||[0,0];bt[1]++;
+  if(ok){const pts=Math.round((G.plays>1?50:100)*(1+G.streak*.1));G.score+=pts;G.ok++;bt[0]++;G.streak++;G.best=Math.max(G.best,G.streak);$('#sFb').className='gfb ok';$('#sFb').textContent=`Correct! +${pts}. That was a ${accentOf(it.voice)}.`;beep(SND.ok)}
+  else{G.lives--;G.streak=0;G.missed.push(it.k);$('#sFb').className='gfb bad';$('#sFb').textContent=`The answer was ${it.show}. ${it.tip?it.tip+' ':''}(${accentOf(it.voice)})`;beep(SND.bad)}
+  G.byT[it.k]=bt;spHead();$('#sIn').disabled=true;$('#sPlay').disabled=true;
+  const nb=$('#sNext');nb.hidden=false;nb.textContent=G.lives<=0||G.i>=G.items.length-1?'see result':'next';nb.focus({preventScroll:true});
+}
+function spNext(){if(!G||G.mode!=='spell'||G.over)return;if(G.lives<=0||G.i>=G.items.length-1)return spEnd();G.i++;spShow()}
+async function spEnd(){
+  if(!G||G.mode!=='spell'||G.over)return;G.over=true;try{speechSynthesis.cancel()}catch(e){}
+  const n=Object.values(G.byT).reduce((s,v)=>s+v[1],0);if(!n)return gHub();
+  const prev=gBest('spell'),weak=Object.entries(G.byT).filter(([,v])=>v[0]<v[1]).map(([k])=>k);
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'spell',score:G.score,correct:G.ok,total:n,byT:G.byT};
+  gEndShow(String(G.score),(G.score>prev&&prev?'New best score! ':'')+(weak.length?`Practise: ${weak.join(', ')}.`:'Every answer right!'),[['right',`${G.ok} / ${n}`],['best streak',G.best],['lives left',Math.max(0,G.lives)]],[],'spell');
+  if(G.ok===n){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+$('#sPlay').addEventListener('click',spPlay);
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();spAnswer()});
+$('#sNext').addEventListener('click',spNext);
+$('#sQuit').addEventListener('click',spEnd);
+
+// Cue Card Countdown
+const FILLERS=/\b(um+|uh+|er+m?|hmm+|you know|i mean|sort of|kind of|basically)\b/gi;
+const SPEAK_LINK=['to be honest','the main reason','for example','for instance','what i like most','on top of that','apart from that','in addition','however','although','because','as a result','i remember','first of all','after that','in the end','overall','the thing is','that is why',"that's why"];
+let DICT=null;
+function cueText(){return ((G&&G.text||'')+' '+(G&&G.interim||'')).trim()}
+function cueLive(){if(G&&G.mode==='cue')$('#cuLive').textContent=cueText()||'Listening… start talking.'}
+function cueStart(){
+  gStop();const seen=new Set(recs.filter(r=>r.kind==='game'&&r.mode==='cue').slice(0,12).map(r=>r.cid));
+  const pool=GD.cue.filter(c=>!seen.has(c.id)),c=pick(pool.length?pool:GD.cue);
+  G={mode:'cue',c,phase:'card',text:'',interim:'',listening:false};
+  gPanel('gCue');$('#cuTitle').textContent=c.t;$('#cuBullets').innerHTML=c.b.map(b=>`<li>${esc(b)}</li>`).join('');
+  $('#cuNotes').value='';$('#cuNotes').hidden=true;$('#cuLive').textContent='';$('#cuLive').hidden=true;$('#cuRes').hidden=true;$('#cuRes').innerHTML='';$('#cuMic').hidden=true;
+  cuPhase('card');
+}
+function cuPhase(p){
+  G.phase=p;const go=$('#cuGo');go.hidden=false;clearInterval(G.timer);
+  if(p==='card'){$('#cuPhaseT').textContent='Part 2: read the card';$('#cuTime').textContent='1:00';$('#cuBar').style.width='100%';go.textContent='start 1-minute prep'}
+  if(p==='prep'){$('#cuPhaseT').textContent='Prepare: make notes';$('#cuNotes').hidden=false;$('#cuNotes').focus();go.textContent='start speaking now'}
+  if(p==='talk'){$('#cuPhaseT').textContent='Speak until the timer ends';go.textContent='finish';$('#cuLive').hidden=false;$('#cuMic').hidden=false}
+  if(p==='prep'||p==='talk'){G.t0=Date.now();G.len=p==='prep'?60000:120000;G.timer=setInterval(cuTick,200);cuTick()}
+}
+function cuTick(){
+  if(!G||G.mode!=='cue')return;const left=Math.max(0,G.len-(Date.now()-G.t0));$('#cuTime').textContent=fmtT(left/1000);$('#cuBar').style.width=left/G.len*100+'%';
+  if(left)return;
+  if(G.phase==='prep'){clearInterval(G.timer);$('#cuPhaseT').textContent='Time is up: press "start speaking now"';beep(SND.ok)}
+  else if(G.phase==='talk')cuFinish();
+}
+// every step starts from a click, because the microphone needs one
+function cuGo(){
+  if(!G||G.mode!=='cue')return;
+  if(G.phase==='card')return cuPhase('prep');
+  if(G.phase==='prep'){cuPhase('talk');cuListen();return}
+  if(G.phase==='talk')cuFinish();
+}
+function cuNoMic(){if(!G||G.mode!=='cue')return;G.listening=false;$('#cuMic').hidden=true;$('#cuLive').textContent='There is no microphone here, so there is no transcript. Speak aloud anyway: the timer still works.'}
+function cuListen(){
+  if(DICT){G.listening=true;cueLive();DICT.start().catch(e=>cuNoMic());G.stop=()=>DICT.stop().catch(()=>{});return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return cuNoMic();
+  const r=new SR(),g=G;let live=true;r.lang='en-GB';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{if(G!==g)return;let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)g.text+=' '+t;else tmp+=t}g.interim=tmp;cueLive()};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){live=false;cuNoMic()}};
+  r.onend=()=>{if(live&&G===g&&g.phase==='talk')try{r.start()}catch(e){}};  // browsers stop after a silence; keep listening until time is up
+  try{r.start()}catch(e){return cuNoMic()}
+  G.listening=true;G.stop=()=>{live=false;try{r.stop()}catch(e){}};cueLive();
+}
+async function cuFinish(){
+  if(!G||G.mode!=='cue'||G.phase==='done')return;const g=G,secs=Math.round((Date.now()-g.t0)/1000);g.phase='done';clearInterval(g.timer);$('#cuGo').hidden=true;$('#cuMic').hidden=true;
+  if(g.stop)await Promise.resolve(g.stop());
+  await new Promise(r=>setTimeout(r,500));  // the last phrase arrives just after stopping
+  if(G!==g)return;
+  const t=cueText(),w=words(t).length,mins=Math.max(secs,10)/60,wpm=Math.round(w/mins),fil=(t.match(FILLERS)||[]).length,fpm=+(fil/mins).toFixed(1);
+  const lk=SPEAK_LINK.filter(l=>new RegExp('\\b'+l.replace("'","'")+'\\b','i').test(t));
+  // a game score for fluency habits (time, pace, fillers, linking), not an IELTS band
+  const score=Math.round(Math.min(secs,120)/120*30+(g.listening?(wpm>=110&&wpm<=180?30:wpm>=90?18:wpm>0?8:0)+(w?(fpm<=2?20:fpm<=4?12:fpm<=6?6:0):0)+Math.min(lk.length,5)*4:0));
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'cue',cid:g.c.id,score,secs,words:w,wpm,fillers:fil,text:t.slice(0,4000)};g.rec=rec;
+  const C=[];const add=(s,b,d)=>C.push(`<div class="ck ${s}"><i></i><div><b>${esc(b)}</b><span>${esc(d)}</span></div></div>`);
+  if(secs>=105)add('ok',`You spoke for ${fmtT(secs)}`,'Good: speaking until the examiner stops you shows fluency.');else add('w',`You spoke for ${fmtT(secs)}`,'Try to keep talking for the full 2 minutes. Use the bullet points as a route.');
+  if(g.listening&&w){
+    if(wpm>=110&&wpm<=180)add('ok',`${wpm} words per minute`,'A natural, fluent pace.');else add('w',`${wpm} words per minute`,wpm<110?'A bit slow or hesitant: practise linking ideas so you pause less.':'Very fast: slow down a little so every word is clear.');
+    if(fpm<=2)add('ok',`${fil} filler word${fil===1?'':'s'}`,'Few "um"s and "you know"s: well controlled.');else add('w',`${fil} filler word${fil===1?'':'s'} (${fpm} a minute)`,'Replace "um" with a short pause, or a phrase like "Let me think…".');
+    if(lk.length>=4)add('ok',`${lk.length} linking phrases`,lk.join(', ')+'.');else add('w',`${lk.length} linking phrase${lk.length===1?'':'s'}`,'Use more: "the main reason is", "for example", "apart from that", "in the end".');
+  }
+  $('#cuRes').innerHTML=`<div class="tiles"><div><small>fluency score</small><b>${score}</b><span>out of 100, a game score</span></div><div><small>time</small><b>${fmtT(secs)}</b></div><div><small>words</small><b>${g.listening?w:'–'}</b></div><div><small>words a minute</small><b>${g.listening&&w?wpm:'–'}</b></div></div>
+<div class="checks" style="margin-top:14px">${C.join('')}</div>
+${t?`<details><summary>your transcript</summary><p>${esc(t)}</p></details>`:''}
+${SAMPLE&&t?'<button id="cuAsk" class="pri">band estimate from Claude</button><div id="cuBand"></div>':''}
+<div class="ract"><button id="cuAgain" class="pri">another card</button><button id="cuBack">back to games</button></div>`;
+  $('#cuRes').hidden=false;$('#cuLive').hidden=true;
+  if(score>=80){confetti();beep(SND.win)}
+  if($('#cuAsk'))$('#cuAsk').addEventListener('click',cueAsk);
+  $('#cuAgain').addEventListener('click',()=>gStart('cue'));$('#cuBack').addEventListener('click',gHub);
+  await saveRec(rec);
+}
+async function cueAsk(){
+  const g=G,r=g&&g.rec;if(!SAMPLE||!r)return;const b=$('#cuAsk'),out=$('#cuBand');b.disabled=true;out.textContent='Claude is reading your transcript…';
+  try{
+    const res=await SAMPLE(`You are an IELTS Speaking examiner. Estimate bands for this Part 2 talk from its transcript. The transcript comes from speech recognition, so ignore small recognition errors, punctuation and capitals. You cannot hear pronunciation, so do not score it.
+Cue card: ${g.c.t} ${g.c.b.join('; ')}
+Talk length: ${fmtT(r.secs)} (the target is 2 minutes).
+Transcript: """${r.text}"""
+Reply with JSON only: {"fc":6,"lr":6,"gra":6,"summary":"two short sentences","tips":["","",""]} where fc is Fluency and Coherence, lr is Lexical Resource and gra is Grammatical Range and Accuracy, each a whole band from 0 to 9. Use simple English.`,{modelTier:'default'});
+    const txt=(res&&res.text)||'',j=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1)),cl=v=>Math.max(0,Math.min(9,Math.round(Number(v)*2)/2));
+    if(![j.fc,j.lr,j.gra].every(v=>isFinite(Number(v))))throw new Error('format');
+    const band={fc:cl(j.fc),lr:cl(j.lr),gra:cl(j.gra)};band.overall=Math.round((band.fc+band.lr+band.gra)/3*2)/2;
+    if(G!==g)return;
+    out.innerHTML=`<div class="tiles" style="margin-top:12px"><div><small>estimate (3 of 4 criteria)</small><b>${fmtN(band.overall)}</b></div><div><small>fluency and coherence</small><b>${fmtN(band.fc)}</b></div><div><small>vocabulary</small><b>${fmtN(band.lr)}</b></div><div><small>grammar</small><b>${fmtN(band.gra)}</b></div></div><p>${esc(String(j.summary||''))}</p><ol>${(Array.isArray(j.tips)?j.tips:[]).slice(0,3).map(x=>`<li>${esc(String(x))}</li>`).join('')}</ol><p class="sub" style="font-size:13px">Pronunciation is not included, because Claude only reads the transcript. This is an estimate, not an official score.</p>`;
+    await updateRec(r.id,{band});
+  }catch(e){out.textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':'Could not get an estimate. Try again.';b.disabled=false}
+}
+$('#cuGo').addEventListener('click',cuGo);
+$('#cuQuit').addEventListener('click',()=>{if(G&&G.mode==='cue'&&G.phase==='talk')cuFinish();else gHub()});
+(async()=>{const C=window.claude;if(!C||!C.use)return;
+  try{TTS=await C.use('tts')}catch(e){}
+  try{DICT=await C.use('dictation');if(DICT){DICT.onFinal(({text})=>{if(G&&G.mode==='cue'&&G.phase==='talk'){G.text+=' '+text;G.interim='';cueLive()}});DICT.onPartial(({text})=>{if(G&&G.mode==='cue'&&G.phase==='talk'){G.interim=text;cueLive()}})}}catch(e){DICT=null}
+})();
+
 $('#gHub').addEventListener('click',e=>{const c=e.target.closest('.gcard');if(c)gStart(c.dataset.mode)});
 $('#gSound').addEventListener('click',()=>{gSound=!gSound;LS.set('sound',gSound);$('#gSound').textContent=gSound?'sound on':'sound off'});
 $('#rForm').addEventListener('submit',e=>{e.preventDefault();rushAnswer()});
@@ -1352,10 +1805,75 @@ $('#bIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.prev
 $('#gAgain').addEventListener('click',()=>gStart($('#gAgain').dataset.mode));
 $('#gBack').addEventListener('click',gHub);
 
+/* ---------- today: score report, mission, week ---------- */
+const LBAND=[[39,9],[37,8.5],[35,8],[32,7.5],[30,7],[26,6.5],[23,6],[18,5.5],[16,5],[13,4.5],[10,4],[0,3.5]];
+const RBAND=[[39,9],[37,8.5],[35,8],[33,7.5],[30,7],[27,6.5],[23,6],[19,5.5],[15,5],[13,4.5],[10,4],[0,3.5]];
+// a rough guide: your recent game accuracy scaled to a 40-question test, then the usual raw-score-to-band table
+function accBand(mode,table){
+  let ok=0,n=0;for(const r of recs)if(r.kind==='game'&&r.mode===mode&&r.total){ok+=r.correct||0;n+=r.total;if(n>=40)break}
+  if(n<10)return {band:null,n};
+  const raw=Math.round(ok/n*40);return {band:table.find(([min])=>raw>=min)[1],n,acc:Math.round(ok/n*100)};
+}
+const avgBand=xs=>xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length*2)/2:null;
+function skillReport(){
+  const L=accBand('spell',LBAND),R=accBand('tf',RBAND);
+  const wb=ess().filter(e=>e.band).sort((a,b)=>b.at-a.at).slice(0,3).map(e=>e.band.overall);
+  const sb=recs.filter(r=>r.kind==='game'&&r.mode==='cue'&&r.band).slice(0,3).map(r=>r.band.overall);
+  return [
+    {name:'Listening',sk:'--cl',band:L.band,target:8.5,how:L.band!=null?`${L.acc}% right in Spell Catcher`:`play Spell Catcher (${L.n} of 10 answers so far)`},
+    {name:'Reading',sk:'--cr',band:R.band,target:8.5,how:R.band!=null?`${R.acc}% right in T/F/NG Court`:`play T/F/NG Court (${R.n} of 10 answers so far)`},
+    {name:'Writing',sk:'--acc',band:avgBand(wb),target:7.5,how:wb.length?`your last ${wb.length} band estimate${wb.length>1?'s':''}`:SBMODE?'band estimates come from the Claude version':'ask for a band estimate after an essay'},
+    {name:'Speaking',sk:'--cs',band:avgBand(sb),target:7.5,how:sb.length?`Claude's estimate from ${sb.length} cue card${sb.length>1?'s':''}`:SBMODE?'estimates come from the Claude version':'ask Claude after a cue card'}
+  ];
+}
+function rulerHTML(v,t){
+  let s='';for(let i=1;i<=9;i++){const f=v==null?0:Math.max(0,Math.min(1,v-(i-1)))*100;s+=`<i style="background:linear-gradient(90deg,var(--sk) ${f}%,var(--ln) ${f}%)"></i>`}
+  return `<div class="ruler" aria-hidden="true"><div class="seg">${s}</div><div class="tg" style="left:${t/9*100}%"></div><div class="nums">${[1,2,3,4,5,6,7,8,9].map(n=>`<span>${n}</span>`).join('')}</div></div>`;
+}
+function reportHTML(){
+  const rows=skillReport(),have=rows.filter(r=>r.band!=null),ov=have.length===4?Math.round(have.reduce((a,r)=>a+r.band,0)/4*2)/2:null;
+  return `<h2>Score report</h2><p class="sub">From your games and band estimates: a rough guide, not an IELTS result. The tall mark on each bar is your target.</p>`
+    +rows.map(r=>`<div class="rrow" style="--sk:var(${r.sk})" aria-label="${r.name}: ${r.band!=null?fmtN(r.band):'no estimate yet'}, target ${r.target}"><div class="nm">${r.name}<small>${esc(r.how)}</small></div><b class="sc">${r.band!=null?fmtN(r.band):'–'}</b>${rulerHTML(r.band,r.target)}</div>`).join('')
+    +`<div class="rover"><span>Overall</span><b class="${ov!=null?'':'none'}">${ov!=null?fmtN(ov):'–'}</b><span class="sub">target 8.0${ov==null?', shown when all four skills have an estimate':''}</span></div>`;
+}
+const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const didToday=test=>recs.some(r=>r.at>=dayStart(Date.now())&&test(r));
+const isGame=m=>r=>r.kind==='game'&&r.mode===m;
+// the weekly rhythm from the IELTS 8 Mandalart, Sunday first to match Date.getDay()
+const PLAN=[
+  {sk:'--acc',label:'rest day',tip:'Rested brains remember more: tomorrow is a timed essay.',title:'Rest',text:'Your plan has no IELTS on Sundays. Rest is part of the plan.',btn:'play flashcards anyway',go:()=>goGame('cards'),done:isGame('cards')},
+  {sk:'--acc',label:'writing day',tip:'Plan for 5 minutes, write for 35, and keep the conclusion in its own paragraph.',title:'Timed Task 2 essay',text:'One essay in exam mode: 40 minutes, and the clock starts on your first key.',btn:'start the essay',go:()=>goWrite(2),done:r=>(!r.kind||r.kind==='essay')&&r.task===2},
+  {sk:'--cl',label:'listening day',tip:'In the exam you hear each recording once, so train with one listen only.',title:'Spell Catcher',text:'Names, numbers and dates, heard once, as in Listening Part 1.',btn:'start Spell Catcher',go:()=>goGame('spell'),done:isGame('spell')},
+  {sk:'--cr',label:'reading day',tip:'Prove every True or False with a line from the text. Not given means the text never says it.',title:'T/F/NG Court',text:'Judge each statement, then point to the sentence that proves it.',btn:'start T/F/NG Court',go:()=>goGame('tf'),done:isGame('tf')},
+  {sk:'--cs',label:'speaking day',tip:'Talk for the full 2 minutes: use the bullet points as your route.',title:'Cue Card Countdown',text:'One minute to plan, two minutes to talk, as in Speaking Part 2.',btn:'start a cue card',go:()=>goGame('cue'),done:isGame('cue')},
+  {sk:'--acc',label:'grammar day',tip:'These are the mistakes your Writing Log counts most often.',title:'Error Hunter',text:'Hunt the mistakes from your Writing Log, then fix them.',btn:'start Error Hunter',go:()=>goGame('err'),done:isGame('err')},
+  {sk:'--acc',label:'Task 1 day',tip:'Start with an overview of the main trends, then give figures.',title:'Task 1 report',text:'Describe a chart or table in 20 minutes and at least 150 words.',btn:'start Task 1',go:()=>goWrite(1),done:r=>(!r.kind||r.kind==='essay')&&r.task===1}
+];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function goGame(mode){history.replaceState(null,'','#games');show('games');gStart(mode)}
+function goWrite(task){guard(()=>{S.task=task;S.mode='exam';applyCfg();newQ()},'home')}
+function renderHome(){
+  const now=new Date(),p=PLAN[now.getDay()],done=didToday(p.done);
+  $('#hDate').textContent=`${WD[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  $('#hReport').innerHTML=reportHTML();
+  const m=$('#hMission');m.style.setProperty('--sk',`var(${p.sk})`);
+  m.innerHTML=`<small>Today is ${p.label}</small><b>${esc(p.title)}</b><p>${esc(p.text)}</p>${done?'<p class="done">Done today. Well done!</p>':''}<p class="tip"><b>Exam habit</b>${esc(p.tip)}</p><button id="hGo">${esc(done&&now.getDay()?'play again':p.btn)}</button>`;
+  $('#hGo').addEventListener('click',p.go);
+  const mon=new Date(now);mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(now.getDay()+6)%7);
+  const days=new Set(recs.map(r=>dkey(r.at)));let h='';
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const wd=d.getDay(),q=PLAN[wd],k=dkey(d),cls=[days.has(k)?'on':'',k===dkey(now)?'today':'',d>now&&k!==dkey(now)?'fut':''].join(' ');
+    h+=`<div class="${cls}" style="--sk:var(${q.sk})"><b>${WD[wd].slice(0,3)}</b><span>${esc(q.label.replace(' day',''))}</span>${days.has(k)?'<i aria-label="practised">✓</i>':''}</div>`}
+  $('#hWeek').innerHTML=h;
+  const miss={};for(const r of recs.filter(isGame('err')).slice(0,8))for(const [c,[ok,n]] of Object.entries(r.cats||{}))miss[c]=(miss[c]||0)+(n-ok);
+  const top=Object.entries(miss).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c])=>c);
+  $('#hDrills').innerHTML=`<p class="sub">${top.length?'The mistakes you missed most often in Error Hunter:':'Your current Friday drills, from your Writing Log:'}</p><div class="chips">${(top.length?top:DRILL).map(c=>`<span class="chip">${ECAT[c]}</span>`).join('')}</div><button id="hHunt">hunt these mistakes</button>`;
+  $('#hHunt').addEventListener('click',()=>goGame('err'));
+}
+
 /* ---------- views + config ---------- */
 function show(v,keep){
-  for(const s of ['write','result','history','stats','models','typing','games'])$('#'+s).hidden=s!==v;
-  const nv=v==='result'&&!curPast?'write':v==='result'?'history':v==='typing'?'models':v;
+  for(const s of ['home','write','result','history','stats','models','typing','games'])$('#'+s).hidden=s!==v;
+  const nv=v==='result'&&!curPast?'write':v==='result'||v==='history'?'stats':v==='typing'?'models':v;
   if(v!=='typing')tStop();
   if(v!=='games')gStop();else gHub();
   if(v==='models'&&!keep){$('#mList').hidden=false;$('#mOne').hidden=true;renderModels()}
@@ -1363,11 +1881,13 @@ function show(v,keep){
   $('#cfg').hidden=v!=='write';document.body.classList.remove('typing');
   if(v==='history')renderHistory();
   if(v==='stats')renderStats();
+  if(v==='home')renderHome();
   if(v==='write'){autosize();drawT1(true)}
 }
 function route(){
   const h=location.hash.slice(1);
   if(['history','stats','models','games'].includes(h))show(h);
+  else if(h!=='write')show('home');
   else if(run.done&&CUR&&!curPast)show('result');
   else{curPast=false;show('write')}
 }
@@ -1416,6 +1936,8 @@ addEventListener('mousemove',()=>document.body.classList.remove('typing'),{passi
 addEventListener('keydown',e=>{
   if(!$('#games').hidden){
     if(e.key==='Tab'&&G&&G.mode==='rush'&&!G.over){e.preventDefault();rushSkip()}
+    if(G&&G.mode==='err'&&G.step==='fix'&&/^[1-3]$/.test(e.key)){const b=$$('#eOpts button')[+e.key-1];if(b){e.preventDefault();errFix(b.dataset.o)}}
+    if(G&&G.mode==='tf'&&G.step==='verdict'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const v={t:'T',f:'F',n:'NG'}[e.key.toLowerCase()];if(v&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tfVerdict(v)}}
     if(G&&G.mode==='cards'&&!G.over&&!$('#gCards').hidden&&!(e.target.closest&&e.target.closest('button'))){if(e.key===' '||e.key==='Enter'){e.preventDefault();cardFlip()}else if(e.key==='ArrowRight')cardMark(true);else if(e.key==='ArrowLeft')cardMark(false)}
     return}
   if(!$('#typing').hidden){
