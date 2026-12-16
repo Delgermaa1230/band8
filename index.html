@@ -50,7 +50,7 @@ nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-de
     <a href="#models" data-v="models">models</a>
     <a href="#games" data-v="games">games</a>
     <a href="#history" data-v="history">history</a>
-    <a href="#stats" data-v="stats">stats</a>
+    <a href="#stats" data-v="stats">progress</a>
   </nav>
   <span class="sp"></span>
   <span class="store" id="store">saved in this browser</span>
@@ -227,15 +227,19 @@ h1{font:600 34px/1.05 var(--sans);margin:34px 0 6px;letter-spacing:-.02em}
 .brow{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 3ch;gap:12px;align-items:center;font-size:14px}
 .brow .tr{height:10px;margin:0;background:var(--pn);border-radius:5px;grid-column:auto}.brow b{font:600 14px var(--mono);text-align:right}
 #next{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#next button{background:var(--acc);color:var(--bg)}
-#bandChart{width:100%;max-width:760px;height:200px}
+#bandChart,#rushChart{width:100%;max-width:760px;height:200px}
+#sAcct{font-size:15px;max-width:72ch}#sAcct button{background:var(--acc);color:var(--bg);margin-left:6px}
 svg .bl{fill:none;stroke:var(--acc);stroke-width:2.5}svg .bd{fill:var(--acc)}
 </style>
 <section id="stats" hidden>
-  <h1>Practice stats</h1>
+  <h1>Your progress</h1>
+  <p class="sub" id="sAcct"></p>
   <p class="sub" id="sSub"></p>
   <div class="tiles" id="sTotals"></div>
   <h2>personal bests</h2>
   <div class="tiles" id="sPb"></div>
+  <h2>games</h2>
+  <div class="tiles" id="sGames"></div>
   <h2>practice days, last 20 weeks</h2>
   <div id="heat"></div>
   <h2>task 2 essay types (your plan rotates through all five)</h2>
@@ -244,6 +248,9 @@ svg .bl{fill:none;stroke:var(--acc);stroke-width:2.5}svg .bd{fill:var(--acc)}
   <h2>band estimates over time</h2>
   <svg id="bandChart" role="img" aria-label="Band estimates over time"></svg>
   <p class="sub" id="bandNote"></p>
+  <h2>Synonym Rush scores over time</h2>
+  <svg id="rushChart" role="img" aria-label="Synonym Rush scores over time"></svg>
+  <p class="sub" id="rushNote"></p>
 </section>
 
 <style>
@@ -953,7 +960,8 @@ function streaks(){
 let bandW=0;
 function renderStats(){
   const E=ess(),n=E.length,TY=recs.filter(r=>r.kind==='type');
-  $('#sSub').textContent=n?'':'Finish your first answer to start your stats.';
+  $('#sSub').textContent=recs.length?'':'Finish an answer or play a game to start tracking your progress.';
+  $('#sAcct').innerHTML=esc(SBMODE?(SBUSER?`Signed in as ${SBUSER.email||'you'}. Your progress is saved to your account and shows on every device where you sign in.`:'You are not signed in, so your progress is saved in this browser only.'):BE?'Your progress is saved to your Claude account.':'Your progress is saved in this browser only.')+(SBMODE&&!SBUSER?'<button id="sSign">sign in</button>':'');
   const totW=E.reduce((s,e)=>s+e.words,0),totS=E.reduce((s,e)=>s+e.dur,0),bands=E.filter(e=>e.band).sort((a,b)=>a.at-b.at);
   const st=streaks();
   const tile=(k,v,s)=>`<div><small>${k}</small><b>${esc(v)}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;
@@ -961,8 +969,10 @@ function renderStats(){
   const ex=E.filter(e=>e.task===2&&e.mode==='exam'),fast=E.filter(e=>e.words>=100),bestB=bands.length?Math.max(...bands.map(e=>e.band.overall)):null;
   const mostW=ex.length?ex.reduce((a,b)=>b.words>a.words?b:a):null,fastest=fast.length?fast.reduce((a,b)=>b.wpm>a.wpm?b:a):null;
   $('#sPb').innerHTML=tile('most words, 40-min exam',mostW?mostW.words:'–',mostW?dShort(mostW.at):'')+tile('fastest wpm',fastest?fastest.wpm.toFixed(1):'–',fastest?dShort(fastest.at):'')+tile('best band estimate',bestB!=null?fmtN(bestB):'–','')+tile('longest streak',st.best+(st.best===1?' day':' days'),'');
+  const GM=recs.filter(r=>r.kind==='game'),rr=GM.filter(r=>r.mode==='rush').sort((a,b)=>a.at-b.at),bb=GM.filter(r=>r.mode==='boss'),known=Object.values(cardLast()).filter(v=>v===1).length;
+  $('#sGames').innerHTML=tile('Synonym Rush best',rr.length?gBest('rush'):'–',rr.length?`${rr.length} game${rr.length>1?'s':''} played`:'')+tile('Paraphrase Boss best',bb.length?gBest('boss'):'–',bb.length?`Echo defeated ${bb.filter(r=>r.win).length} of ${bb.length} times`:'')+tile('flashcards known',known,known?'right the last time you saw them':'');
   // heat
-  const cnt={};for(const e of E){const k=dkey(e.at);cnt[k]=(cnt[k]||0)+1}
+  const cnt={};for(const e of recs){const k=dkey(e.at);cnt[k]=(cnt[k]||0)+1}
   const today=new Date();today.setHours(12,0,0,0);const dow=(today.getDay()+6)%7;
   const d=new Date(today);d.setDate(d.getDate()-(19*7+dow));let h='';
   for(let i=0;i<140;i++){const k=dkey(d),c=cnt[k]||0,fut=d>today;h+=`<i class="${fut?'fut':c>=3?'l3':c===2?'l2':c===1?'l1':''}" title="${esc(d.toLocaleDateString())}: ${c}"></i>`;d.setDate(d.getDate()+1)}
@@ -973,18 +983,23 @@ function renderStats(){
   $('#sTypes').innerHTML=ORDER.map(k=>`<div class="brow"><span>${TYPES[k]}</span><div class="tr"><i style="width:${tc[k]/mx*100}%"></i></div><b>${tc[k]}</b></div>`).join('')+`<div class="brow"><span class="sub">task 1 reports</span><div class="tr"><i style="width:${t1/mx*100}%"></i></div><b>${t1}</b></div>`;
   const nextT=ORDER.reduce((a,b)=>tc[b]<tc[a]?b:a);
   $('#next').innerHTML=`<span class="sub">Least practised: <b style="color:var(--ink)">${TYPES[nextT]}</b></span><button data-type="${nextT}">write one now</button>`;
-  // band chart
-  const svg=$('#bandChart');
-  if(bands.length<2){svg.style.display='none';$('#bandNote').textContent=bands.length?'One estimate so far. Ask for a band estimate on another answer to see a trend.':'Ask for a band estimate on a finished answer to see your trend here.';return}
-  svg.style.display='';$('#bandNote').textContent='';
-  const W=Math.round(svg.clientWidth||700),H=200,L=34,R=12,T=10,B=24;bandW=W;
-  const x=i=>L+(bands.length===1?0:i*(W-L-R)/(bands.length-1)),y=v=>T+(H-T-B)*(1-(v-4)/5);
-  let g='';for(const v of [4,5,6,7,8,9])g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  g+=`<polyline class="bl" points="${bands.map((e,i)=>x(i)+','+y(Math.max(4,e.band.overall))).join(' ')}"/>`+bands.map((e,i)=>`<circle class="bd" cx="${x(i)}" cy="${y(Math.max(4,e.band.overall))}" r="4"><title>${esc(dShort(e.at))}: ${fmtN(e.band.overall)}</title></circle>`).join('');
-  g+=`<text class="tk" x="${L}" y="${H-4}">${esc(dShort(bands[0].at))}</text><text class="tk" x="${W-R}" y="${H-4}" text-anchor="end">${esc(dShort(bands[bands.length-1].at))}</text>`;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  bandW=Math.round($('#stats').clientWidth);
+  $('#bandNote').textContent=trend($('#bandChart'),bands,e=>e.band.overall,4,9,[4,5,6,7,8,9])?'':bands.length?'One estimate so far. Ask for a band estimate on another answer to see a trend.':SBMODE?'Band estimates come from Claude on the Claude version of band8. Your other results are tracked here either way.':'Ask for a band estimate on a finished answer to see your trend here.';
+  const top=niceMax(Math.max(100,...rr.map(r=>r.score)));
+  $('#rushNote').textContent=trend($('#rushChart'),rr.slice(-30),r=>r.score,0,top,[0,top/2,top])?'':'Play Synonym Rush twice to see your scores over time.';
 }
-const roB=new ResizeObserver(()=>{const w=Math.round($('#bandChart').clientWidth);if(w&&bandW&&w!==bandW&&!$('#stats').hidden)renderStats()});roB.observe($('#bandChart'));
+// a line of values over time on an svg; false when there are fewer than two points
+function trend(svg,rows,val,lo,hi,ticks){
+  if(rows.length<2){svg.style.display='none';return false}
+  svg.style.display='';const W=Math.round(svg.clientWidth||700),H=200,L=40,R=12,T=10,B=24;
+  const x=i=>L+i*(W-L-R)/(rows.length-1),y=v=>T+(H-T-B)*(1-(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo));
+  let g=ticks.map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmtN(v)}</text>`).join('');
+  g+=`<polyline class="bl" points="${rows.map((r,i)=>x(i)+','+y(val(r))).join(' ')}"/>`+rows.map((r,i)=>`<circle class="bd" cx="${x(i)}" cy="${y(val(r))}" r="4"><title>${esc(dShort(r.at))}: ${fmtN(val(r))}</title></circle>`).join('');
+  g+=`<text class="tk" x="${L}" y="${H-4}">${esc(dShort(rows[0].at))}</text><text class="tk" x="${W-R}" y="${H-4}" text-anchor="end">${esc(dShort(rows[rows.length-1].at))}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;return true;
+}
+const roB=new ResizeObserver(()=>{const w=Math.round($('#stats').clientWidth);if(w&&bandW&&w!==bandW&&!$('#stats').hidden)renderStats()});roB.observe($('#stats'));
+$('#sAcct').addEventListener('click',e=>{if(e.target.id!=='sSign')return;$('#authBox').hidden=false;scrollTo({top:0});$('#authEmail').focus()});
 $('#next').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.task=2;S.qtype=b.dataset.type;S.qtopic='any';LS.set('qtype',S.qtype);LS.set('qtopic','any');applyCfg();fillSelects();guard(()=>newQ(),'next')});
 
 /* ---------- model essays ---------- */
