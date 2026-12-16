@@ -27,5 +27,12 @@ for (const it of GD.boss) {
   const half = bossCheck(it, it.m[0].split(' ').slice(0, 3).join(' '));
   check(half.stars <= 1, `boss ${it.id} a 3-word fragment got ${half.stars} stars`);
 }
-console.log(fails ? `${fails} failures` : `all game checks passed (${GD.rush.length} rush items, ${GD.boss.length} boss sentences)`);
+// Flashcards: one gap-fill card per model-essay phrase, and word decks built from the rush lists
+var CATS = { formal: '', syn: '', colloc: '', link: '' };
+const models = JSON.parse(fs.readFileSync(path.join(root, 'essays.json'), 'utf8'));
+const pc = phraseCards(models), nPhrases = models.reduce((n, m) => n + (m.p || []).length, 0);
+check(pc.length >= nPhrases * 0.95, `phrase cards ${pc.length} of ${nPhrases} phrases`);
+for (const c of pc) check(c.front.includes('_____') && c.back && c.front.length > c.back.length, `phrase card ${c.id} is not a gap-fill`);
+for (const cat of Object.keys(CATS)) check(wordCards(GD.rush, cat).length === GD.rush.filter(x => x.c === cat).length, `word deck ${cat}`);
+console.log(fails ? `${fails} failures` : `all game checks passed (${GD.rush.length} rush items, ${GD.boss.length} boss sentences, ${pc.length} phrase cards)`);
 process.exit(fails ? 1 : 0);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>band8 IELTS writing trainer</title>
-<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode, plus two paraphrasing games: a 60-second synonym rush and a sentence-rewriting boss battle. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
+<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode, plus word games: a 60-second synonym rush, a sentence-rewriting boss battle and flip flashcards. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -328,6 +328,13 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 .stars{font-size:40px;color:var(--warn);letter-spacing:4px;line-height:1}
 #bRes{margin-top:18px;background:var(--pn);border-radius:14px;padding:18px 20px}
 #bRes .mq{font-size:16px;margin:6px 0}#bRes h3{font:500 15px var(--sans);margin:16px 0 4px}#bRes button{background:var(--bg);color:var(--ink);margin-top:10px}
+.fc{perspective:1200px;margin:26px auto 0;max-width:660px;cursor:pointer;border-radius:20px}
+.fci{position:relative;min-height:300px;transition:transform .45s;transform-style:preserve-3d}
+.fc.on .fci{transform:rotateY(180deg)}
+.fcf,.fcb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--pn);border-radius:20px;display:grid;place-content:center;gap:12px;text-align:center;padding:26px}
+.fcb{transform:rotateY(180deg);box-shadow:inset 0 0 0 2px var(--acc)}
+.fcf b,.fcb b{font:600 clamp(26px,5vw,42px)/1.2 var(--sans);overflow-wrap:anywhere}
+.fc.long .fcf b{font:400 19px/1.6 var(--sans);text-align:left}
 #gEndBig{font:600 60px/1.05 var(--mono);color:var(--acc);margin-top:34px}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.conf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf 1.8s ease-in forwards}
 @keyframes cf{to{top:105%;transform:rotate(720deg) translateX(40px)}}
@@ -339,8 +346,9 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
     <div class="gcards">
       <button class="gcard" data-mode="rush"><b>Synonym Rush</b><span>60 seconds and 3 hearts. Type a better word or phrase for each prompt, and build combos for extra points. Tab skips.</span><small id="gBestRush"></small></button>
       <button class="gcard" data-mode="boss"><b>Paraphrase Boss</b><span>Echo the monster repeats everything. Rewrite 5 sentences with the same meaning in new words: every star hits Echo, but copied words heal it.</span><small id="gBestBoss"></small></button>
+      <button class="gcard" data-mode="cards"><b>Flashcards</b><span>20 cards a round. Guess, flip, and say if you knew it. Cards you miss come back first next time, until you know them all.</span><small id="gBestCards"></small></button>
     </div>
-    <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">all word sets</option><option value="formal">informal → formal</option><option value="syn">academic synonyms</option><option value="colloc">collocations</option><option value="link">linking words</option></select><button id="gSound">sound on</button></div>
+    <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">all word sets</option><option value="formal">informal → formal</option><option value="syn">academic synonyms</option><option value="colloc">collocations</option><option value="link">linking words</option></select><select id="gDeck" aria-label="Flashcard deck"><option value="phrases">flashcards: phrases from model essays</option><option value="formal">flashcards: informal → formal</option><option value="syn">flashcards: academic synonyms</option><option value="colloc">flashcards: collocations</option><option value="link">flashcards: linking words</option></select><button id="gSound">sound on</button></div>
   </div>
   <div id="gRush" hidden>
     <div class="ghead"><span id="rHearts" aria-label="hearts"></span><span id="rScore">0</span><span id="rCombo"></span><span id="rTimeT">60s</span></div>
@@ -359,6 +367,12 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
     <textarea id="bIn" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your paraphrase" placeholder="Rewrite the sentence with the same meaning in new words, then press enter"></textarea>
     <div class="gact"><button id="bGo" class="pri">check</button><button id="bNext" class="pri" hidden>next sentence</button><button id="bQuit">end battle</button></div>
     <div id="bRes" hidden></div>
+  </div>
+  <div id="gCards" hidden>
+    <div class="ghead"><span id="cProg"></span><span id="cStreak"></span><span id="cKnown" style="margin-left:auto"></span></div>
+    <div class="gbar"><i id="cBar"></i></div>
+    <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card"><div class="fci"><div class="fcf"><small id="cHint" class="sub"></small><b id="cFront"></b><span class="sub">space or tap to flip</span></div><div class="fcb"><b id="cBack"></b><span id="cMore" class="sub"></span></div></div></div>
+    <div class="gact"><button id="cNo">didn't know (←)</button><button id="cYes" class="pri">knew it (→)</button><button id="cQuit">end</button></div>
   </div>
   <div id="gEnd" hidden>
     <div id="gEndBig"></div><p id="gEndSub" class="sub"></p>
@@ -1132,9 +1146,22 @@ function bossCheck(it,ans){
   return {stars,concepts,missing,copied,chunk,changed};
 }
 
+function wordCards(rush,cat){return rush.filter(x=>x.c===cat).map(x=>({id:'w:'+x.id,hint:CATS[x.c],front:x.p,back:x.a.slice(0,4).join(' · '),more:x.a.length>4?'also: '+x.a.slice(4).join(', '):''}))}
+// one cloze card per key phrase: the model-essay sentence with that phrase blanked out
+function phraseCards(models){
+  const out=[];
+  for(const m of models)(m.p||[]).forEach((ph,i)=>{
+    const s=(m.essay.match(/[^.!?]+[.!?]+/g)||[]).map(x=>x.trim()).find(x=>x.toLowerCase().includes(ph.toLowerCase()));
+    if(!s||ph.length>s.length*.6)return;  // a phrase that fills most of its sentence makes a useless gap
+    const at=s.toLowerCase().indexOf(ph.toLowerCase());
+    out.push({id:'p:'+m.id+':'+i,hint:'fill the gap',front:s.slice(0,at)+'_____'+s.slice(at+ph.length),back:ph,more:'from the model answer: '+m.q.slice(0,90)+(m.q.length>90?'…':''),long:true});
+  });
+  return out;
+}
+
 /* ---------- games ---------- */
 let G=null,GD=null,gAudio=null,gSound=LS.get('sound',true);
-const CATS={formal:'more formal',syn:'academic synonym',colloc:'stronger collocation',link:'linking word with the same meaning'};
+var CATS={formal:'more formal',syn:'academic synonym',colloc:'stronger collocation',link:'linking word with the same meaning'};
 const SND={ok:[[660,.08],[880,.12]],bad:[[170,.25]],combo:[[523,.07],[659,.07],[784,.07],[1047,.16]],hit:[[320,.06],[180,.14]],win:[[523,.1],[659,.1],[784,.1],[1047,.3]]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -1142,17 +1169,17 @@ function loadGames(){return GD?Promise.resolve(GD):fetch('games.json?v=1').then(
 function beep(notes){if(!gSound||!gAudio)return;try{let t=gAudio.currentTime;for(const [f,d] of notes){const o=gAudio.createOscillator(),g=gAudio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(gAudio.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
 function confetti(){const box=document.createElement('div');box.className='conf';for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=`var(--k${i%4})`;s.style.animationDelay=Math.random()*.4+'s';box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),2400)}
 const gBest=mode=>recs.filter(r=>r.kind==='game'&&r.mode===mode).reduce((m,r)=>Math.max(m,r.score||0),0);
-function gPanel(id){for(const p of ['gHub','gRush','gBoss','gEnd'])$('#'+p).hidden=p!==id}
+function gPanel(id){for(const p of ['gHub','gRush','gBoss','gCards','gEnd'])$('#'+p).hidden=p!==id}
 function gStop(){if(G&&G.timer)clearInterval(G.timer);G=null}
 function gHub(){
   gStop();gPanel('gHub');const br=gBest('rush'),bb=gBest('boss');
-  $('#gBestRush').textContent=br?`best score ${br}`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
+  $('#gBestRush').textContent=br?`best score ${br}`:'';const cl=Object.values(cardLast()).filter(v=>v===1).length;$('#gBestCards').textContent=cl?`${cl} cards known`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
 }
 async function gStart(mode){
   if(!gAudio){try{gAudio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   try{if(gAudio)gAudio.resume()}catch(e){}
   try{await loadGames()}catch(e){toast('Could not load the games. Refresh the page to try again.');return}
-  if(mode==='rush')rushStart();else bossStart();
+  if(mode==='rush')rushStart();else if(mode==='cards')cardsStart();else bossStart();
 }
 function gEndShow(big,sub,tiles,review,mode){
   gPanel('gEnd');$('#gEndBig').textContent=big;$('#gEndSub').textContent=sub;
@@ -1260,6 +1287,43 @@ async function bossEnd(){
   if(win){confetti();beep(SND.win)}
   if(G.done)await saveRec(rec);
 }
+// Flashcards
+function cardLast(){const last={};for(const r of recs)if(r.kind==='game'&&r.mode==='cards'){for(const id of r.known||[])if(!(id in last))last[id]=1;for(const id of r.unknown||[])if(!(id in last))last[id]=0}return last}
+function cardDeck(){const d=$('#gDeck').value;return d==='phrases'?phraseCards(MODELS):wordCards(GD.rush,d)}
+function cardsStart(){
+  gStop();const all=cardDeck();if(!all.length){toast('The model essays are still loading. Try again in a moment.');return}
+  const last=cardLast(),miss=shuffle(all.filter(c=>last[c.id]===0)),fresh=shuffle(all.filter(c=>!(c.id in last))),known=shuffle(all.filter(c=>last[c.id]===1));
+  G={mode:'cards',deck:all.length,cards:miss.slice(0,8).concat(fresh,miss.slice(8),known).slice(0,20),i:0,known:[],unknown:[],streak:0,best:0};
+  gPanel('gCards');cardShow();
+}
+function cardShow(){
+  const c=G.cards[G.i],fc=$('#fc');fc.classList.remove('on');fc.classList.toggle('long',!!c.long);
+  $('#cHint').textContent=c.hint;$('#cFront').textContent=c.front;$('#cBack').textContent=c.back;$('#cMore').textContent=c.more;
+  $('#cProg').textContent=`card ${G.i+1} of ${G.cards.length}`;$('#cStreak').textContent=G.streak>1?`streak ${G.streak}`:'';
+  $('#cKnown').textContent=`${G.known.length} known`;$('#cBar').style.width=G.i/G.cards.length*100+'%';fc.focus({preventScroll:true});
+}
+function cardFlip(){if(G&&G.mode==='cards'&&!G.over)$('#fc').classList.toggle('on')}
+function cardMark(knew){
+  if(!G||G.mode!=='cards'||G.over)return;
+  if(!$('#fc').classList.contains('on'))return cardFlip();  // look at the answer before marking
+  const c=G.cards[G.i];
+  if(knew){G.known.push(c.id);G.streak++;G.best=Math.max(G.best,G.streak);beep(G.streak%5===0?SND.combo:SND.ok)}else{G.unknown.push(c.id);G.streak=0;beep(SND.bad)}
+  if(++G.i>=G.cards.length)return cardsEnd();
+  cardShow();
+}
+async function cardsEnd(){
+  if(!G||G.mode!=='cards'||G.over)return;G.over=true;
+  const n=G.known.length+G.unknown.length;if(!n)return gHub();
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'cards',deck:$('#gDeck').value,score:G.known.length,known:G.known,unknown:G.unknown};
+  const byId=Object.fromEntries(G.cards.map(c=>[c.id,c]));
+  gEndShow(`${G.known.length} / ${n}`,G.unknown.length?'Cards you missed come back first next round.':'You knew every card!',[['known',G.known.length],['to review',G.unknown.length],['best streak',G.best]],G.unknown.map(id=>[byId[id].front,byId[id].back]),'cards');
+  if(!G.unknown.length){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+$('#fc').addEventListener('click',cardFlip);
+$('#cYes').addEventListener('click',()=>cardMark(true));
+$('#cNo').addEventListener('click',()=>cardMark(false));
+$('#cQuit').addEventListener('click',cardsEnd);
 $('#gHub').addEventListener('click',e=>{const c=e.target.closest('.gcard');if(c)gStart(c.dataset.mode)});
 $('#gSound').addEventListener('click',()=>{gSound=!gSound;LS.set('sound',gSound);$('#gSound').textContent=gSound?'sound on':'sound off'});
 $('#rForm').addEventListener('submit',e=>{e.preventDefault();rushAnswer()});
@@ -1335,7 +1399,10 @@ for(const el of [ed,notes]){
 }
 addEventListener('mousemove',()=>document.body.classList.remove('typing'),{passive:true});
 addEventListener('keydown',e=>{
-  if(!$('#games').hidden){if(e.key==='Tab'&&G&&G.mode==='rush'&&!G.over){e.preventDefault();rushSkip()}return}
+  if(!$('#games').hidden){
+    if(e.key==='Tab'&&G&&G.mode==='rush'&&!G.over){e.preventDefault();rushSkip()}
+    if(G&&G.mode==='cards'&&!G.over&&!$('#gCards').hidden&&!(e.target.closest&&e.target.closest('button'))){if(e.key===' '||e.key==='Enter'){e.preventDefault();cardFlip()}else if(e.key==='ArrowRight')cardMark(true);else if(e.key==='ArrowLeft')cardMark(false)}
+    return}
   if(!$('#typing').hidden){
     if(e.key==='Tab'){e.preventDefault();tReset();return}
     if(document.activeElement!==tIn&&!tDone&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)tIn.focus({preventScroll:true});
