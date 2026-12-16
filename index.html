@@ -1787,9 +1787,10 @@ Reply with JSON only: {"fc":6,"lr":6,"gra":6,"summary":"two short sentences","ti
 }
 $('#cuGo').addEventListener('click',cuGo);
 $('#cuQuit').addEventListener('click',()=>{if(G&&G.mode==='cue'&&G.phase==='talk')cuFinish();else gHub()});
-(async()=>{const C=window.claude;if(!C||!C.use)return;
-  try{TTS=await C.use('tts')}catch(e){}
-  try{DICT=await C.use('dictation');if(DICT){DICT.onFinal(({text})=>{if(G&&G.mode==='cue'&&G.phase==='talk'){G.text+=' '+text;G.interim='';cueLive()}});DICT.onPartial(({text})=>{if(G&&G.mode==='cue'&&G.phase==='talk'){G.interim=text;cueLive()}})}}catch(e){DICT=null}
+(()=>{const C=window.claude;if(!C||!C.use)return;
+  C.use('tts').then(t=>{TTS=t},()=>{});
+  // G.listening, not the phase: the last words arrive while cuFinish waits for stop()
+  C.use('dictation').then(d=>{DICT=d;if(!d)return;d.onFinal(({text})=>{if(G&&G.mode==='cue'&&G.listening){G.text+=' '+text;G.interim='';cueLive()}});d.onPartial(({text})=>{if(G&&G.mode==='cue'&&G.listening){G.interim=text;cueLive()}})},()=>{});
 })();
 
 $('#gHub').addEventListener('click',e=>{const c=e.target.closest('.gcard');if(c)gStart(c.dataset.mode)});
