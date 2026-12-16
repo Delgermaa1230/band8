@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>band8 IELTS writing trainer</title>
-<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
+<meta name="claude:search" content="A minimal typing-test style trainer for IELTS Writing Task 1 and Task 2, similar to Monkeytype but for timed essays. It includes 100 model answers you can read with highlighted key phrases or type out in a type-along mode, plus two paraphrasing games: a 60-second synonym rush and a sentence-rewriting boss battle. You get a question, the clock starts on your first key, and live counters show time, word count and pace; when you finish, a results screen shows a pace graph, band 8 checks and an optional AI band estimate. It keeps a history of past essays and practice stats, in a dark or light minimal look with a coral accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +48,7 @@ nav a:hover,nav a.on{color:var(--ink)}nav a.on{text-decoration:underline;text-de
   <nav>
     <a href="#write" data-v="write">write</a>
     <a href="#models" data-v="models">models</a>
+    <a href="#games" data-v="games">games</a>
     <a href="#history" data-v="history">history</a>
     <a href="#stats" data-v="stats">stats</a>
   </nav>
@@ -303,6 +304,71 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 </section>
 
 <style>
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:22px}
+.gcard{display:grid;gap:8px;text-align:left;background:var(--pn);border-radius:16px;padding:22px;color:var(--ink);align-content:start}
+.gcard:hover{color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.gcard b{font:600 26px/1.1 var(--sans);color:var(--acc)}.gcard span{font-size:15px;line-height:1.5}.gcard small{font:600 14px var(--mono);color:var(--sub)}
+.ghead{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:28px;font-family:var(--mono);color:var(--acc);font-size:18px}
+#rHearts{font-size:26px;letter-spacing:3px;color:var(--bad)}#rScore{font-size:36px;font-weight:600}#rCombo{color:var(--warn);font-weight:600}#rTimeT{margin-left:auto}
+.gbar{height:6px;background:var(--ln);border-radius:3px;overflow:hidden;margin-top:10px}.gbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .2s linear}
+.gprompt{text-align:center;padding:46px 10px 26px;border-radius:16px}
+.gprompt small{display:block;color:var(--sub);font-size:15px}.gprompt b{display:block;font:600 clamp(34px,7vw,60px)/1.1 var(--sans);margin-top:10px;overflow-wrap:anywhere}
+.gprompt.ok{animation:gok .5s}.gprompt.bad{animation:gbad .4s}
+@keyframes gok{0%{background:color-mix(in srgb,var(--ok) 28%,transparent)}100%{background:transparent}}
+@keyframes gbad{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+#rIn,#bIn{display:block;width:100%;max-width:620px;margin:0 auto;background:var(--pn);border:0;border-radius:12px;padding:14px 18px;font:400 22px/1.4 var(--sans);color:var(--ink);text-align:center}
+#bIn{text-align:left;font-size:19px;min-height:100px;resize:vertical;max-width:none}
+.gfb{text-align:center;min-height:2.8em;margin-top:14px;color:var(--sub)}.gfb.ok{color:var(--ok)}.gfb.bad{color:var(--bad)}
+.gact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}.gact button{background:var(--pn);color:var(--ink)}.gact .pri{background:var(--acc);color:var(--bg)}
+.bossrow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center;margin-top:26px}
+.bossrow b{font:600 22px var(--sans)}
+#bBoss.hit{animation:gbad .5s}
+.hpbar{height:12px;background:var(--pn);border-radius:6px;overflow:hidden;margin:8px 0 4px}.hpbar i{display:block;height:100%;background:var(--bad);transition:width .4s}
+#bSentence{font-size:21px;line-height:1.5;margin:24px 0 14px;max-width:72ch}
+.stars{font-size:40px;color:var(--warn);letter-spacing:4px;line-height:1}
+#bRes{margin-top:18px;background:var(--pn);border-radius:14px;padding:18px 20px}
+#bRes .mq{font-size:16px;margin:6px 0}#bRes h3{font:500 15px var(--sans);margin:16px 0 4px}#bRes button{background:var(--bg);color:var(--ink);margin-top:10px}
+#gEndBig{font:600 60px/1.05 var(--mono);color:var(--acc);margin-top:34px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.conf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf 1.8s ease-in forwards}
+@keyframes cf{to{top:105%;transform:rotate(720deg) translateX(40px)}}
+</style>
+<section id="games" hidden>
+  <div id="gHub">
+    <h1>Word games</h1>
+    <p class="sub" style="max-width:70ch">Paraphrasing is the skill behind every IELTS introduction. Type your answer, press enter, and the game tells you straight away whether it works.</p>
+    <div class="gcards">
+      <button class="gcard" data-mode="rush"><b>Synonym Rush</b><span>60 seconds and 3 hearts. Type a better word or phrase for each prompt, and build combos for extra points. Tab skips.</span><small id="gBestRush"></small></button>
+      <button class="gcard" data-mode="boss"><b>Paraphrase Boss</b><span>Echo the monster repeats everything. Rewrite 5 sentences with the same meaning in new words: every star hits Echo, but copied words heal it.</span><small id="gBestBoss"></small></button>
+    </div>
+    <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">all word sets</option><option value="formal">informal → formal</option><option value="syn">academic synonyms</option><option value="colloc">collocations</option><option value="link">linking words</option></select><button id="gSound">sound on</button></div>
+  </div>
+  <div id="gRush" hidden>
+    <div class="ghead"><span id="rHearts" aria-label="hearts"></span><span id="rScore">0</span><span id="rCombo"></span><span id="rTimeT">60s</span></div>
+    <div class="gbar"><i id="rBar"></i></div>
+    <div class="gprompt"><small id="rHint"></small><b id="rPrompt"></b></div>
+    <form id="rForm"><input id="rIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="type a better word, then press enter"></form>
+    <div id="rFb" class="gfb" role="status"></div>
+    <div class="gact"><button id="rSkip">skip (tab)</button><button id="rMine" hidden>my answer was right</button><button id="rQuit">end game</button></div>
+  </div>
+  <div id="gBoss" hidden>
+    <div class="bossrow">
+      <svg id="bBoss" viewBox="0 0 120 120" width="110" height="110" aria-hidden="true"><path d="M38 32 30 8 50 25ZM82 32 90 8 70 25Z" fill="var(--k2)"/><path d="M20 104Q12 38 60 22q48 16 40 82-10-8-20 0-10-8-20 0-10-8-20 0-10-8-20 0Z" fill="var(--k2)"/><circle cx="46" cy="56" r="12" fill="#fff"/><circle cx="74" cy="56" r="12" fill="#fff"/><circle cx="49" cy="58" r="5.5" fill="#1a1b1f"/><circle cx="71" cy="58" r="5.5" fill="#1a1b1f"/><path d="M44 80q16 12 32 0" stroke="#1a1b1f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Echo</b> <span class="sub" id="bNum"></span><div class="hpbar"><i id="bHp"></i></div><small class="sub" id="bHpT"></small></div>
+    </div>
+    <p id="bSentence"></p>
+    <textarea id="bIn" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your paraphrase" placeholder="Rewrite the sentence with the same meaning in new words, then press enter"></textarea>
+    <div class="gact"><button id="bGo" class="pri">check</button><button id="bNext" class="pri" hidden>next sentence</button><button id="bQuit">end battle</button></div>
+    <div id="bRes" hidden></div>
+  </div>
+  <div id="gEnd" hidden>
+    <div id="gEndBig"></div><p id="gEndSub" class="sub"></p>
+    <div class="tiles" id="gEndTiles"></div>
+    <div class="ract"><button id="gAgain" class="pri">play again</button><button id="gBack">back to games</button></div>
+    <div id="gReview"></div>
+  </div>
+</section>
+
+<style>
 footer{margin-top:50px;font-size:13px;color:var(--sub);text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;width:max-content;max-width:min(92vw,560px);z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -386,7 +452,7 @@ let Q=null,curSpec=null,CUR=null,curPast=false;
 let run=null,tick=null,armed=null,tabAt=0,draftT=null;
 let SAMPLE=null;
 let recs=LS.get('pending',[]);
-const ess=()=>recs.filter(r=>r.kind!=='type');
+const ess=()=>recs.filter(r=>!r.kind||r.kind==='essay');
 
 const limitSec=()=>S.mode==='exam'?(S.task===2?2400:1200):S.mode==='timed'?S.min*60:0;
 const minWords=t=>(t||S.task)===2?250:150;
@@ -569,7 +635,7 @@ function resetRun(){
 }
 function newQ(q){
   Q=q||pickQ();resetRun();renderQ();curPast=false;CUR=null;
-  if(['#history','#stats','#models'].includes(location.hash))location.hash='write';else show('write');
+  if(['#history','#stats','#models','#games'].includes(location.hash))location.hash='write';else show('write');
   ed.focus({preventScroll:true});
 }
 function guard(fn,key){
@@ -658,7 +724,7 @@ async function flush(){
 async function useBackend(be){
   const rows=await be.load();BE=be;
   const pend=LS.get('pending',[]),seen=new Set(pend.map(r=>r.id));
-  recs=[...pend,...rows.filter(r=>r&&r.id&&!seen.has(r.id)&&(r.kind==='type'||r.text!=null))].sort((a,b)=>b.at-a.at);
+  recs=[...pend,...rows.filter(r=>r&&r.id&&!seen.has(r.id)&&(r.kind==='type'||r.kind==='game'||r.text!=null))].sort((a,b)=>b.at-a.at);
   setStore('account');await flush();refreshViews();
 }
 async function connectClaude(){
@@ -1033,11 +1099,186 @@ $('#tAgain').addEventListener('click',()=>tReset());
 $('#tWrite').addEventListener('click',()=>writeOwn(tModel));
 $('#tNext').addEventListener('click',()=>{openModel(tModel.id);stepModel(1)});
 
+/* ---------- game checks ---------- */
+const gnorm=s=>' '+String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9']+/g,' ').replace(/\s+/g,' ').trim()+' ';
+const gstrip=s=>gnorm(s).trim().replace(/^(to|a|an|the) /,'');
+const gstem=s=>s.split(' ').map(w=>w.replace(/(ing|ed|es|s|d)$/,'').replace(/e$/,'')).join(' ');
+// typo distance; a swap of two neighbouring letters counts as one edit
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;let q=null,p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(q&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1)}q=p;p=c}return p[b.length]}
+function rushCheck(it,ans){
+  const x=gstrip(ans);if(!x)return {ok:false};
+  if(gstem(x)===gstem(gstrip(it.p)))return {ok:false,same:true};
+  for(const a of it.a){const y=gstrip(a);if(x===y||gstem(x)===gstem(y))return {ok:true,hit:a}}
+  for(const a of it.a){const y=gstrip(a);if(y.length>=5&&lev(x,y)<=(y.length>=9?2:1))return {ok:true,near:true,hit:a}}
+  return {ok:false};
+}
+// "spend* more" -> " spend[a-z0-9']* (?:word )?more(?:s|es)? " ; * = any ending, one extra word allowed between words
+function altRe(alt){
+  const ws=gnorm(alt.replace(/\*/g,'qzq')).trim().split(' '),last=ws.length-1;
+  return new RegExp(' '+ws.map((w,i)=>{const star=w.endsWith('qzq');return w.replace(/qzq$/,'')+(star?"[a-z0-9']*":i===last?'(?:s|es)?':'')}).join(" (?:[a-z0-9']+ )?")+' ');
+}
+function bossCheck(it,ans){
+  if(!it.re)it.re=it.c.map(c=>c.a.map(altRe));
+  const t=gnorm(ans),uw=t.trim().split(' ').filter(Boolean),o=gnorm(it.s).trim().split(' ');
+  const concepts=it.c.map((c,i)=>({l:c.l,ok:it.re[i].some(r=>r.test(t)),alts:c.a})),missing=concepts.filter(c=>!c.ok);
+  const keep=new Set(it.k.flatMap(k=>gnorm(k).trim().split(' '))),us=new Set(uw.map(w=>w.replace(/s$/,'')));
+  const content=[...new Set(o.filter(w=>w.length>=4&&!STOP.has(w)&&!keep.has(w)))],copied=content.filter(w=>us.has(w.replace(/s$/,'')));
+  const ratio=content.length?copied.length/content.length:0;
+  // a copied chunk = 4+ words in a row from the original that include 2+ words the player could have changed
+  let chunk='';for(let n=Math.min(6,o.length);n>=4&&!chunk;n--)for(let i=0;i+n<=o.length;i++){const w=o.slice(i,i+n),g=' '+w.join(' ')+' ';if(w.filter(x=>x.length>=4&&!STOP.has(x)&&!keep.has(x)).length>=2&&t.includes(g)){chunk=g.trim();break}}
+  const changed=ratio<=.5&&!chunk;
+  let stars=!missing.length?(changed?3:2):missing.length===1?(changed?2:1):missing.length===2&&changed?1:0;
+  if(ratio>.8||uw.length<Math.min(5,o.length/2))stars=Math.min(stars,uw.length<3?0:1);
+  return {stars,concepts,missing,copied,chunk,changed};
+}
+
+/* ---------- games ---------- */
+let G=null,GD=null,gAudio=null,gSound=LS.get('sound',true);
+const CATS={formal:'more formal',syn:'academic synonym',colloc:'stronger collocation',link:'linking word with the same meaning'};
+const SND={ok:[[660,.08],[880,.12]],bad:[[170,.25]],combo:[[523,.07],[659,.07],[784,.07],[1047,.16]],hit:[[320,.06],[180,.14]],win:[[523,.1],[659,.1],[784,.1],[1047,.3]]};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function loadGames(){return GD?Promise.resolve(GD):fetch('games.json?v=1').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>GD=d)}
+function beep(notes){if(!gSound||!gAudio)return;try{let t=gAudio.currentTime;for(const [f,d] of notes){const o=gAudio.createOscillator(),g=gAudio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(gAudio.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
+function confetti(){const box=document.createElement('div');box.className='conf';for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=`var(--k${i%4})`;s.style.animationDelay=Math.random()*.4+'s';box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),2400)}
+const gBest=mode=>recs.filter(r=>r.kind==='game'&&r.mode===mode).reduce((m,r)=>Math.max(m,r.score||0),0);
+function gPanel(id){for(const p of ['gHub','gRush','gBoss','gEnd'])$('#'+p).hidden=p!==id}
+function gStop(){if(G&&G.timer)clearInterval(G.timer);G=null}
+function gHub(){
+  gStop();gPanel('gHub');const br=gBest('rush'),bb=gBest('boss');
+  $('#gBestRush').textContent=br?`best score ${br}`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
+}
+async function gStart(mode){
+  if(!gAudio){try{gAudio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  try{if(gAudio)gAudio.resume()}catch(e){}
+  try{await loadGames()}catch(e){toast('Could not load the games. Refresh the page to try again.');return}
+  if(mode==='rush')rushStart();else bossStart();
+}
+function gEndShow(big,sub,tiles,review,mode){
+  gPanel('gEnd');$('#gEndBig').textContent=big;$('#gEndSub').textContent=sub;
+  $('#gEndTiles').innerHTML=tiles.map(([k,v])=>`<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  $('#gReview').innerHTML=review.length?'<h2>words to review</h2>'+review.map(([a,b])=>`<div class="mk"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join(''):'';
+  $('#gAgain').dataset.mode=mode;$('#gAgain').focus({preventScroll:true});scrollTo({top:0});
+}
+// Synonym Rush
+function rushStart(){
+  gStop();const cat=$('#gCat').value,miss=new Set(recs.filter(r=>r.kind==='game').slice(0,8).flatMap(r=>r.missed||[]));
+  const pool=GD.rush.filter(x=>cat==='all'||x.c===cat),rest=shuffle(pool.filter(x=>!miss.has(x.id)));
+  G={mode:'rush',deck:shuffle(pool.filter(x=>miss.has(x.id)).slice(0,6).concat(rest.slice(0,10))).concat(rest.slice(10)),i:0,score:0,combo:0,best:0,hearts:3,ok:0,bad:0,missed:[],end:Date.now()+60000,last:null};
+  gPanel('gRush');$('#rIn').value='';$('#rFb').className='gfb';$('#rFb').textContent='';$('#rMine').hidden=true;
+  rushShow();rushTick();G.timer=setInterval(rushTick,200);$('#rIn').focus();
+}
+const rushItem=()=>G.deck[G.i%G.deck.length];
+function rushShow(){
+  const it=rushItem();$('#rHint').textContent=CATS[it.c];$('#rPrompt').textContent=it.p;
+  $('#rHearts').textContent='♥'.repeat(Math.max(0,G.hearts))+'♡'.repeat(3-Math.max(0,G.hearts));$('#rScore').textContent=G.score;$('#rCombo').textContent=G.combo>1?`combo ×${G.combo}`:'';
+}
+function rushTick(){if(!G||G.mode!=='rush'||G.over)return;const left=Math.max(0,G.end-Date.now());$('#rBar').style.width=left/600+'%';$('#rTimeT').textContent=Math.ceil(left/1000)+'s';if(!left)rushEnd()}
+function gFlash(k){const el=$('#gRush .gprompt');el.classList.remove('ok','bad');void el.offsetWidth;el.classList.add(k)}
+function rushAnswer(){
+  if(!G||G.mode!=='rush'||G.over)return;const it=rushItem(),v=$('#rIn').value.trim();if(!v)return;
+  const r=rushCheck(it,v),fb=$('#rFb');
+  if(r.ok){
+    G.combo++;G.best=Math.max(G.best,G.combo);G.ok++;const pts=Math.round(100*(1+(G.combo-1)*.25)*(r.near?.5:1));G.score+=pts;
+    const others=it.a.filter(a=>a!==r.hit).slice(0,4).join(', ');
+    fb.className='gfb ok';fb.textContent=(r.near?`Almost: "${it.p}" → check the spelling of "${r.hit}". `:`Correct: "${it.p}" → ${r.hit}. `)+`+${pts}`+(others?` · also: ${others}`:'');
+    beep(G.combo%5===0?SND.combo:SND.ok);gFlash('ok');G.last=null;
+  }else{
+    G.combo=0;G.bad++;G.hearts--;G.missed.push(it.id);
+    fb.className='gfb bad';fb.textContent=(r.same?`"${v}" is the same word as "${it.p}". `:`"${v}" is not on the list for "${it.p}". `)+`Answers: ${it.a.slice(0,5).join(', ')}`;
+    beep(SND.bad);gFlash('bad');G.last=r.same?null:{it,v};
+  }
+  $('#rMine').hidden=!G.last;$('#rIn').value='';G.i++;
+  if(G.hearts<=0)return rushEnd();
+  rushShow();
+}
+function rushSkip(){if(!G||G.mode!=='rush'||G.over)return;const it=rushItem();G.combo=0;G.missed.push(it.id);G.last=null;$('#rMine').hidden=true;$('#rFb').className='gfb';$('#rFb').textContent=`Skipped "${it.p}". Answers: ${it.a.slice(0,5).join(', ')}`;G.i++;rushShow();$('#rIn').focus()}
+async function rushMine(){
+  const g=G,L=g&&g.last;if(!L||g.over)return;g.last=null;$('#rMine').hidden=true;
+  let ok=true,note='';
+  if(SAMPLE){
+    $('#rFb').className='gfb';$('#rFb').textContent='Asking Claude…';
+    try{const res=await SAMPLE(`You check answers in an IELTS vocabulary game. The prompt is "${L.it.p}" and the player must give a ${CATS[L.it.c]}. Is "${L.v}" an acceptable answer in formal academic English? Reply with JSON only: {"ok":true,"note":"one short sentence"}`,{modelTier:'quick'});const t=(res&&res.text)||'';const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));ok=!!j.ok;note=String(j.note||'')}
+    catch(e){ok=false;note='Claude could not check it right now.'}
+  }
+  if(G!==g||g.over)return;
+  if(ok){g.hearts=Math.min(3,g.hearts+1);g.score+=50;g.bad--;g.ok++;g.missed=g.missed.filter(id=>id!==L.it.id);$('#rFb').className='gfb ok';$('#rFb').textContent=`${SAMPLE?'Claude agrees':'Accepted'}: "${L.v}" +50 and your heart is back.${note?' '+note:''}`}
+  else{$('#rFb').className='gfb bad';$('#rFb').textContent=`Claude says no. ${note}`}
+  rushShow();$('#rIn').focus();
+}
+async function rushEnd(){
+  if(!G||G.mode!=='rush'||G.over)return;G.over=true;clearInterval(G.timer);
+  const prev=gBest('rush'),missed=[...new Set(G.missed)];
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'rush',score:G.score,correct:G.ok,wrong:G.bad,combo:G.best,missed};
+  gEndShow(String(G.score),G.score>prev&&prev?'New best score!':prev?`Your best is ${prev}.`:'Your first Synonym Rush!',[['correct',G.ok],['missed',G.bad],['best combo','×'+G.best]],missed.map(id=>GD.rush.find(x=>x.id===id)).filter(Boolean).map(it=>[it.p,it.a.slice(0,5).join(', ')]),'rush');
+  if(G.score>prev&&G.score>0){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+// Paraphrase Boss
+const BOSSHP=12;
+function bossStart(){
+  gStop();const recent=new Set(recs.filter(r=>r.kind==='game'&&r.mode==='boss').slice(0,3).flatMap(r=>r.seen||[]));
+  const fresh=shuffle(GD.boss.filter(x=>!recent.has(x.id)));
+  G={mode:'boss',items:(fresh.length>=5?fresh:shuffle([...GD.boss])).slice(0,5),i:0,hp:BOSSHP,stars:0,done:0,answered:false};
+  gPanel('gBoss');bossShow();
+}
+function bossHP(){$('#bHp').style.width=Math.max(0,G.hp)/BOSSHP*100+'%';$('#bHpT').textContent=`${Math.max(0,G.hp)} / ${BOSSHP} HP`}
+function bossShow(){
+  const it=G.items[G.i];G.answered=false;$('#bNum').textContent=`sentence ${G.i+1} of 5`;$('#bSentence').textContent=it.s;
+  $('#bIn').value='';$('#bIn').disabled=false;$('#bRes').hidden=true;$('#bGo').hidden=false;$('#bNext').hidden=true;bossHP();$('#bIn').focus();
+}
+function bossAnswer(){
+  if(!G||G.mode!=='boss'||G.answered||G.over)return;const v=$('#bIn').value.trim();if(!v)return;
+  const it=G.items[G.i],r=bossCheck(it,v),heal=r.chunk?1:0;
+  G.answered=true;G.done++;G.stars+=r.stars;G.hp=Math.min(BOSSHP,G.hp-r.stars+heal);
+  const boss=$('#bBoss');boss.classList.remove('hit');void boss.getBoundingClientRect();if(r.stars)boss.classList.add('hit');
+  beep(r.stars>=2?SND.hit:SND.bad);bossHP();
+  const orig=gnorm(it.s),hint=c=>c.alts.filter(a=>!a.includes('*')&&!orig.includes(gnorm(a))).slice(0,3).join(', ')||c.alts.slice(0,3).join(', ').replace(/\*/g,'');
+  const copiedTxt=[r.chunk&&`"${r.chunk}"`,...r.copied].filter(Boolean).join(', ');
+  $('#bRes').innerHTML=`<div class="stars" aria-label="${r.stars} of 3 stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</div>
+<p>${['Echo is laughing: try again with the ideas below.','Partly there.','Good, but not perfect.','Perfect paraphrase!'][r.stars]}${r.stars?` Echo takes ${r.stars} damage.`:''}${heal?' Echo heals 1 HP from your copied words.':''}</p>
+<div class="chips">${r.concepts.map(c=>`<span class="chip${c.ok?' on':''}">${c.ok?'✓':'✗'} ${esc(c.l)}</span>`).join('')}</div>
+${r.missing.map(c=>`<p class="sub">Missing idea "${esc(c.l)}". Try: ${esc(hint(c))}</p>`).join('')}
+<p class="sub">${copiedTxt?`Copied from the original: ${esc(copiedTxt)}. Change more of the wording.`:'Nicely reworded: no key words copied.'}</p>
+<h3>Model rewrites</h3>${it.m.map(m=>`<p class="mq">${esc(m)}</p>`).join('')}
+${SAMPLE?'<button id="bAsk">ask Claude about my sentence</button><p id="bAskOut" class="sub"></p>':''}`;
+  $('#bRes').hidden=false;$('#bGo').hidden=true;$('#bIn').disabled=true;
+  const nb=$('#bNext');nb.hidden=false;nb.textContent=G.hp<=0||G.i===4?'see result':'next sentence';nb.focus({preventScroll:true});
+  if(SAMPLE)$('#bAsk').addEventListener('click',()=>bossAsk(it,v));
+}
+async function bossAsk(it,v){
+  const out=$('#bAskOut'),b=$('#bAsk');b.disabled=true;out.textContent='Claude is reading your sentence…';
+  try{const res=await SAMPLE(`You are an IELTS writing teacher. Original sentence: "${it.s}" Student's paraphrase: "${v}" In at most three short sentences of simple English: say whether the meaning is the same, point out any grammar or word-choice mistakes, and give one improved version. Plain text only.`,{modelTier:'quick'});if(out.isConnected)out.textContent=((res&&res.text)||'').trim()}
+  catch(e){if(out.isConnected)out.textContent=e&&e.code==='rate_limited'?'Too many requests. Try again in a minute.':'Claude could not answer right now.'}
+}
+function bossNext(){if(!G||G.mode!=='boss'||G.over)return;if(G.hp<=0||G.i===4)return bossEnd();G.i++;bossShow()}
+async function bossEnd(){
+  if(!G||G.mode!=='boss'||G.over)return;G.over=true;
+  const win=G.hp<=0,score=G.stars*100+(win?300:0),prev=gBest('boss');
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'boss',score,stars:G.stars,win,seen:G.items.slice(0,G.done).map(x=>x.id)};
+  gEndShow(win?'Echo defeated!':'Echo escaped',`${score} points${score>prev&&prev?' · new best score!':''}`,[['stars',`${G.stars} / ${G.done*3}`],['sentences',G.done],['Echo HP left',Math.max(0,G.hp)]],[],'boss');
+  if(win){confetti();beep(SND.win)}
+  if(G.done)await saveRec(rec);
+}
+$('#gHub').addEventListener('click',e=>{const c=e.target.closest('.gcard');if(c)gStart(c.dataset.mode)});
+$('#gSound').addEventListener('click',()=>{gSound=!gSound;LS.set('sound',gSound);$('#gSound').textContent=gSound?'sound on':'sound off'});
+$('#rForm').addEventListener('submit',e=>{e.preventDefault();rushAnswer()});
+$('#rSkip').addEventListener('click',rushSkip);
+$('#rMine').addEventListener('click',rushMine);
+$('#rQuit').addEventListener('click',rushEnd);
+$('#bGo').addEventListener('click',bossAnswer);
+$('#bNext').addEventListener('click',bossNext);
+$('#bQuit').addEventListener('click',()=>{if(G&&G.done)bossEnd();else gHub()});
+$('#bIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();bossAnswer()}});
+$('#gAgain').addEventListener('click',()=>gStart($('#gAgain').dataset.mode));
+$('#gBack').addEventListener('click',gHub);
+
 /* ---------- views + config ---------- */
 function show(v,keep){
-  for(const s of ['write','result','history','stats','models','typing'])$('#'+s).hidden=s!==v;
+  for(const s of ['write','result','history','stats','models','typing','games'])$('#'+s).hidden=s!==v;
   const nv=v==='result'&&!curPast?'write':v==='result'?'history':v==='typing'?'models':v;
   if(v!=='typing')tStop();
+  if(v!=='games')gStop();else gHub();
   if(v==='models'&&!keep){$('#mList').hidden=false;$('#mOne').hidden=true;renderModels()}
   $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
   $('#cfg').hidden=v!=='write';document.body.classList.remove('typing');
@@ -1047,7 +1288,7 @@ function show(v,keep){
 }
 function route(){
   const h=location.hash.slice(1);
-  if(h==='history'||h==='stats'||h==='models')show(h);
+  if(['history','stats','models','games'].includes(h))show(h);
   else if(run.done&&CUR&&!curPast)show('result');
   else{curPast=false;show('write')}
 }
@@ -1094,6 +1335,7 @@ for(const el of [ed,notes]){
 }
 addEventListener('mousemove',()=>document.body.classList.remove('typing'),{passive:true});
 addEventListener('keydown',e=>{
+  if(!$('#games').hidden){if(e.key==='Tab'&&G&&G.mode==='rush'&&!G.over){e.preventDefault();rushSkip()}return}
   if(!$('#typing').hidden){
     if(e.key==='Tab'){e.preventDefault();tReset();return}
     if(document.activeElement!==tIn&&!tDone&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)tIn.focus({preventScroll:true});
