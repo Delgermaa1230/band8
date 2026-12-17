@@ -64,5 +64,26 @@ for (const p of GD.tfng) {
   for (const s of p.s) check(s.v === 'NG' ? s.e == null : Number.isInteger(s.e) && s.e >= 0 && s.e < p.p.length, `tfng ${p.id} "${s.t}" evidence index`);
 }
 for (const c of GD.cue) check(c.t && c.b.length >= 3, `cue ${c.id} needs a topic and 3 bullet points`);
-console.log(fails ? `${fails} failures` : `all game checks passed (${GD.rush.length} rush items, ${GD.boss.length} boss sentences, ${pc.length} phrase cards, ${GD.err.length} error sentences, ${GD.tfng.length} passages, ${GD.cue.length} cue cards; Spell Catcher 2,800 items)`);
+
+// Collocations: every slot makes a valid Error Hunter sentence, and a missed collocation leaves the deck after 3 right in a row
+var recs = [];
+eval(cut('// Collocations: Word Partners', '// Word Partners\n').replace(/^const /gm, 'var '));
+for (const c of GD.col) {
+  check(c.ok.length >= 2 && c.no.length >= 3 && !c.ok.some(o => c.no.includes(o)), `col ${c.id} partners`);
+  const e = colErr(c);
+  check(c.no.includes(e.w) && e.r === c.ok[0] && e.d.length === 2 && !e.d.includes(e.w) && e.d.every(d => c.no.includes(d)), `col ${c.id} error item`);
+  check(`${e.b} ${e.r} ${e.a}`.trim() === colFill(c, c.ok[0]).trim(), `col ${c.id} sentence rebuilds: "${e.b} ${e.r} ${e.a}"`);
+  check(colCard(c).front.includes('_____') && colCard(c).back.endsWith(c.w), `col ${c.id} card`);
+}
+const mine = GD.col.filter(c => c.t === 'mine'), x = GD.col.find(c => c.t === 'env');
+check(colDue().length === mine.length, `the Writing Log collocations start in the deck (${colDue().length})`);
+const at = n => ({ kind: 'game', at: n });
+recs = [{ ...at(5), mode: 'err', missed: [], hit: ['c:' + x.id] }, { ...at(4), mode: 'cards', known: ['c:' + x.id], unknown: [] },
+        { ...at(3), mode: 'cards', known: ['c:' + x.id], unknown: [] }, { ...at(2), mode: 'wp', hit: [], miss: ['c:' + x.id] }];
+check(!colDue().includes(x), 'three right in a row clears a collocation');
+recs.splice(0, 1);
+check(colDue().includes(x), 'two right in a row keeps it in the deck');
+recs.unshift({ ...at(6), mode: 'wp', hit: ['c:' + x.id, 'c:' + mine[0].id], miss: [] }, { ...at(7), mode: 'wp', hit: [], miss: ['c:' + x.id] });
+check(colDue().includes(x), 'a miss after a hit resets the count');
+console.log(fails ? `${fails} failures` : `all game checks passed (${GD.rush.length} rush items, ${GD.boss.length} boss sentences, ${pc.length} phrase cards, ${GD.err.length} error sentences, ${GD.tfng.length} passages, ${GD.cue.length} cue cards; Spell Catcher 2,800 items; ${GD.col.length} collocation targets)`);
 process.exit(fails ? 1 : 0);

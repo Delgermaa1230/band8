@@ -423,6 +423,30 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
 .cul{font-size:18px;line-height:1.6;margin-top:16px;min-height:3em;color:var(--ink)}
 .mic{color:var(--bad);font-size:15px;animation:blink 1.2s steps(1) infinite}
 #cuRes{margin-top:22px}#cuRes details{margin-top:14px}#cuRes summary{cursor:pointer;color:var(--sub)}#cuRes .pri,#cuRes .ract button.pri{background:var(--acc);color:var(--bg)}
+.wparena{position:relative;height:min(470px,64vh);margin-top:16px;background:var(--pn);border-radius:22px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wparena.shake{animation:gbad .4s}
+.wplanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.wplanes i{display:flex;justify-content:center;padding-top:8px;border-right:1px dashed color-mix(in srgb,var(--sub) 28%,transparent)}.wplanes i:last-child{border-right:0}
+.wplanes kbd{font:12px/1 var(--mono);color:var(--sub);opacity:.7}
+@media(hover:none){.wplanes kbd,.wpkeys{display:none}}
+.wptarget{position:absolute;left:12px;right:12px;bottom:12px;height:84px;border-radius:16px;background:var(--acc);color:var(--bg);display:grid;place-content:center;text-align:center;gap:4px;z-index:1}
+.wptarget small{font-size:13px;opacity:.9}.wptarget b{font:600 clamp(22px,4.4vw,32px)/1.05 var(--sans);letter-spacing:-.01em}
+.wptarget.pop{animation:wppop .45s}
+@keyframes wppop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}
+.wpw{position:absolute;top:0;white-space:nowrap;background:var(--bg);color:var(--ink);font:500 clamp(15px,3.8vw,19px)/1 var(--sans);padding:12px 14px;min-height:44px;border-radius:12px;box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 14%,transparent);z-index:2;cursor:pointer}
+.wpw:hover{color:var(--acc)}
+.wpw.got{left:50%!important;background:var(--acc);color:var(--bg);opacity:0;transition:transform .35s ease-in,left .35s ease-in,opacity .3s .1s}
+.wpw.bad{background:var(--bad);color:var(--bg);opacity:0;transition:opacity .45s .15s}
+.wpw.miss{opacity:.3;transition:opacity .5s}.wpw.dodge{opacity:0;transition:opacity .4s}
+.wpbuilt{position:absolute;left:0;right:0;bottom:104px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 12px;z-index:1;pointer-events:none}
+.wpchip{background:color-mix(in srgb,var(--acc) 20%,var(--bg));color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px;animation:wppop .4s}
+.wpbanner{position:absolute;top:34%;left:0;right:0;text-align:center;font:700 clamp(26px,5.4vw,42px)/1 var(--sans);color:var(--acc);opacity:0;pointer-events:none;z-index:3}
+.wpbanner.on{animation:wpban 1.4s}
+@keyframes wpban{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.08)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px)}}
+.wpfloat{position:absolute;transform:translateX(-50%);font:600 17px/1 var(--mono);color:var(--acc);pointer-events:none;z-index:3;animation:wpfl .75s forwards}
+@keyframes wpfl{to{opacity:0;transform:translate(-50%,-44px)}}
+#wpFb{min-height:3.2em}#wpFb b{color:var(--acc)}
+.wpkeys{text-align:center;font-size:14px;margin:4px 0 0}
 #gEndBig{font:600 60px/1.05 var(--mono);color:var(--acc);margin-top:34px}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}.conf i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:cf 1.8s ease-in forwards}
 @keyframes cf{to{top:105%;transform:rotate(720deg) translateX(40px)}}
@@ -433,12 +457,13 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
     <p class="sub" style="max-width:70ch">Short games for each IELTS skill. Each one trains a way the exam gives or takes marks.</p>
     <div class="gsk"><h2>Writing and grammar</h2>
       <div class="gcards">
+        <button class="gcard" data-mode="wp"><b>Word Partners</b><span>Words fall towards a target word. Catch the partners that fit (<i>tackle</i> climate change) and let the wrong ones fall (<i>do</i> climate change). 230 collocations by essay topic.</span><small id="gBestWp"></small></button>
         <button class="gcard" data-mode="err"><b>Error Hunter</b><span>Find the hidden mistake in each sentence, then choose the fix. The mistakes come from your Writing Log.</span><small id="gBestErr"></small></button>
         <button class="gcard" data-mode="rush"><b>Synonym Rush</b><span>60 seconds and 3 hearts. Type a better word or phrase for each prompt, and build combos. Tab skips.</span><small id="gBestRush"></small></button>
         <button class="gcard" data-mode="boss"><b>Paraphrase Boss</b><span>Echo the monster repeats everything. Rewrite 5 sentences in new words: every star hits Echo, but copied words heal it.</span><small id="gBestBoss"></small></button>
         <button class="gcard" data-mode="cards"><b>Flashcards</b><span>20 cards a round. Guess, flip, and say if you knew it. Missed cards come back first next time.</span><small id="gBestCards"></small></button>
       </div>
-      <div class="mf"><select id="gCat" aria-label="Synonym Rush word set"><option value="all">Synonym Rush: all word sets</option><option value="formal">Synonym Rush: informal → formal</option><option value="syn">Synonym Rush: academic synonyms</option><option value="colloc">Synonym Rush: collocations</option><option value="link">Synonym Rush: linking words</option></select><select id="gDeck" aria-label="Flashcard deck"><option value="phrases">flashcards: phrases from model essays</option><option value="formal">flashcards: informal → formal</option><option value="syn">flashcards: academic synonyms</option><option value="colloc">flashcards: collocations</option><option value="link">flashcards: linking words</option></select></div>
+      <div class="mf"><select id="wpTopic" aria-label="Word Partners topic"><option value="all">Word Partners: all topics</option><option value="env">Word Partners: environment</option><option value="edu">Word Partners: education</option><option value="tech">Word Partners: technology</option><option value="health">Word Partners: health</option><option value="work">Word Partners: work and money</option><option value="soc">Word Partners: society and crime</option><option value="acad">Word Partners: essay language</option><option value="trend">Word Partners: Task 1 trends</option><option value="mine">Word Partners: from your Writing Log</option></select><select id="eSet" aria-label="Error Hunter sentences"><option value="log">Error Hunter: mistakes from your Writing Log</option><option value="col">Error Hunter: wrong collocations</option></select><select id="gCat" aria-label="Synonym Rush word set"><option value="all">Synonym Rush: all word sets</option><option value="formal">Synonym Rush: informal → formal</option><option value="syn">Synonym Rush: academic synonyms</option><option value="colloc">Synonym Rush: collocations</option><option value="link">Synonym Rush: linking words</option></select><select id="gDeck" aria-label="Flashcard deck"><option value="phrases">flashcards: phrases from model essays</option><option value="mycol">flashcards: my collocations to learn</option><option value="col">flashcards: all collocations by topic</option><option value="formal">flashcards: informal → formal</option><option value="syn">flashcards: academic synonyms</option><option value="colloc">flashcards: collocations</option><option value="link">flashcards: linking words</option></select></div>
     </div>
     <div class="gtrio">
     <div class="gsk" style="--acc:var(--cr)"><h2>Reading</h2>
@@ -477,6 +502,18 @@ mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;bord
     <div class="gbar"><i id="cBar"></i></div>
     <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip the card"><div class="fci"><div class="fcf"><small id="cHint" class="sub"></small><b id="cFront"></b><span class="sub">space or tap to flip</span></div><div class="fcb"><b id="cBack"></b><span id="cMore" class="sub"></span></div></div></div>
     <div class="gact"><button id="cNo">didn't know (←)</button><button id="cYes" class="pri">knew it (→)</button><button id="cQuit">end</button></div>
+  </div>
+  <div id="gWp" hidden>
+    <div class="ghead"><span id="wpLives" class="hrt"></span><span id="wpScore" class="gsc">0</span><span id="wpCombo" class="gst"></span><span id="wpProg" style="margin-left:auto"></span></div>
+    <div class="wparena" id="wpArena">
+      <div class="wplanes" aria-hidden="true"><i><kbd>1</kbd></i><i><kbd>2</kbd></i><i><kbd>3</kbd></i><i><kbd>4</kbd></i></div>
+      <div class="wpbuilt" id="wpBuilt"></div>
+      <div class="wptarget" id="wpTarget"><small id="wpAsk"></small><b id="wpWord"></b></div>
+      <div class="wpbanner" id="wpBanner" aria-live="polite"></div>
+    </div>
+    <div id="wpFb" class="gfb" role="status"></div>
+    <p class="sub wpkeys">Tap a word to catch it, or press 1–4 to catch the lowest word in that lane. A wrong catch costs a heart.</p>
+    <div class="gact"><button id="wpQuit">end game</button></div>
   </div>
   <div id="gErr" hidden>
     <div class="ghead"><span id="eLives" class="hrt"></span><span id="eScore" class="gsc">0</span><span id="eStreak" class="gst"></span><span id="eProg" style="margin-left:auto"></span></div>
@@ -1108,7 +1145,7 @@ function renderStats(){
   $('#sReport').innerHTML=reportHTML();
   const gacc=m=>{const rs=GM.filter(r=>r.mode===m&&r.total),ok=rs.reduce((s,r)=>s+r.correct,0),n=rs.reduce((s,r)=>s+r.total,0);return n?`${Math.round(ok/n*100)}% right over ${rs.length} game${rs.length>1?'s':''}`:''};
   const cues=GM.filter(r=>r.mode==='cue');
-  $('#sGames').innerHTML=tile('Error Hunter best',gBest('err')||'–',gacc('err'))+tile('T/F/NG Court best',gBest('tf')||'–',gacc('tf'))+tile('Spell Catcher best',gBest('spell')||'–',gacc('spell'))+tile('cue cards spoken',cues.length,cues.length?`best fluency score ${Math.max(...cues.map(r=>r.score))}`:'')+tile('Synonym Rush best',rr.length?gBest('rush'):'–',rr.length?`${rr.length} game${rr.length>1?'s':''} played`:'')+tile('Paraphrase Boss best',bb.length?gBest('boss'):'–',bb.length?`Echo defeated ${bb.filter(r=>r.win).length} of ${bb.length} times`:'')+tile('flashcards known',known,known?'right the last time you saw them':'');
+  $('#sGames').innerHTML=tile('Word Partners best',gBest('wp')||'–',gacc('wp'))+tile('collocations to learn',GD&&GD.col?colDue().length:'–','3 right in a row clears one')+tile('Error Hunter best',gBest('err')||'–',gacc('err'))+tile('T/F/NG Court best',gBest('tf')||'–',gacc('tf'))+tile('Spell Catcher best',gBest('spell')||'–',gacc('spell'))+tile('cue cards spoken',cues.length,cues.length?`best fluency score ${Math.max(...cues.map(r=>r.score))}`:'')+tile('Synonym Rush best',rr.length?gBest('rush'):'–',rr.length?`${rr.length} game${rr.length>1?'s':''} played`:'')+tile('Paraphrase Boss best',bb.length?gBest('boss'):'–',bb.length?`Echo defeated ${bb.filter(r=>r.win).length} of ${bb.length} times`:'')+tile('flashcards known',known,known?'right the last time you saw them':'');
   // heat
   const cnt={};for(const e of recs){const k=dkey(e.at);cnt[k]=(cnt[k]||0)+1}
   const today=new Date();today.setHours(12,0,0,0);const dow=(today.getDay()+6)%7;
@@ -1322,17 +1359,17 @@ function loadGames(){return GD?Promise.resolve(GD):fetch('games.json?v=2').then(
 function beep(notes){if(!gSound||!gAudio)return;try{let t=gAudio.currentTime;for(const [f,d] of notes){const o=gAudio.createOscillator(),g=gAudio.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(gAudio.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}}
 function confetti(){const box=document.createElement('div');box.className='conf';for(let i=0;i<40;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=`var(--k${i%4})`;s.style.animationDelay=Math.random()*.4+'s';box.append(s)}document.body.append(box);setTimeout(()=>box.remove(),2400)}
 const gBest=mode=>recs.filter(r=>r.kind==='game'&&r.mode===mode).reduce((m,r)=>Math.max(m,r.score||0),0);
-function gPanel(id){for(const p of ['gHub','gRush','gBoss','gCards','gErr','gTf','gSp','gCue','gEnd'])$('#'+p).hidden=p!==id}
+function gPanel(id){for(const p of ['gHub','gRush','gBoss','gCards','gWp','gErr','gTf','gSp','gCue','gEnd'])$('#'+p).hidden=p!==id}
 function gStop(){if(G){if(G.timer)clearInterval(G.timer);if(G.stop)try{G.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}G=null}
 function gHub(){
   gStop();gPanel('gHub');const br=gBest('rush'),bb=gBest('boss');
-  $('#gBestRush').textContent=br?`best score ${br}`:'';for(const [id,m] of [['gBestErr','err'],['gBestTf','tf'],['gBestSpell','spell']]){const b=gBest(m);$('#'+id).textContent=b?`best score ${b}`:''}const nc=recs.filter(r=>r.kind==='game'&&r.mode==='cue').length;$('#gBestCue').textContent=nc?`${nc} card${nc>1?'s':''} spoken`:'';const cl=Object.values(cardLast()).filter(v=>v===1).length;$('#gBestCards').textContent=cl?`${cl} cards known`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
+  $('#gBestRush').textContent=br?`best score ${br}`:'';loadGames().then(()=>{$('#gDeck option[value=mycol]').textContent=`flashcards: my collocations to learn (${colDue().length})`},()=>{});for(const [id,m] of [['gBestWp','wp'],['gBestErr','err'],['gBestTf','tf'],['gBestSpell','spell']]){const b=gBest(m);$('#'+id).textContent=b?`best score ${b}`:''}const nc=recs.filter(r=>r.kind==='game'&&r.mode==='cue').length;$('#gBestCue').textContent=nc?`${nc} card${nc>1?'s':''} spoken`:'';const cl=Object.values(cardLast()).filter(v=>v===1).length;$('#gBestCards').textContent=cl?`${cl} cards known`:'';$('#gBestBoss').textContent=bb?`best score ${bb}`:'';$('#gSound').textContent=gSound?'sound on':'sound off';
 }
 async function gStart(mode){
   if(!gAudio){try{gAudio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   try{if(gAudio)gAudio.resume()}catch(e){}
   try{await loadGames()}catch(e){toast('Could not load the games. Refresh the page to try again.');return}
-  ({rush:rushStart,cards:cardsStart,boss:bossStart,err:errStart,tf:tfStart,spell:spStart,cue:cueStart})[mode]();
+  ({wp:wpStart,rush:rushStart,cards:cardsStart,boss:bossStart,err:errStart,tf:tfStart,spell:spStart,cue:cueStart})[mode]();
 }
 function gEndShow(big,sub,tiles,review,mode,heading='words to review'){
   gPanel('gEnd');$('#gEndBig').textContent=big;$('#gEndSub').textContent=sub;
@@ -1442,9 +1479,9 @@ async function bossEnd(){
 }
 // Flashcards
 function cardLast(){const last={};for(const r of recs)if(r.kind==='game'&&r.mode==='cards'){for(const id of r.known||[])if(!(id in last))last[id]=1;for(const id of r.unknown||[])if(!(id in last))last[id]=0}return last}
-function cardDeck(){const d=$('#gDeck').value;return d==='phrases'?phraseCards(MODELS):wordCards(GD.rush,d)}
+function cardDeck(){const d=$('#gDeck').value;return d==='mycol'?colDue().map(colCard):d==='col'?GD.col.map(colCard):d==='phrases'?phraseCards(MODELS):wordCards(GD.rush,d)}
 function cardsStart(){
-  gStop();const all=cardDeck();if(!all.length){toast('The model essays are still loading. Try again in a moment.');return}
+  gStop();const all=cardDeck();if(!all.length){toast($('#gDeck').value==='mycol'?'Nothing to learn here yet: collocations you miss in Word Partners or Error Hunter will appear in this deck.':'The model essays are still loading. Try again in a moment.');return}
   const last=cardLast(),miss=shuffle(all.filter(c=>last[c.id]===0)),fresh=shuffle(all.filter(c=>!(c.id in last))),known=shuffle(all.filter(c=>last[c.id]===1));
   G={mode:'cards',deck:all.length,cards:miss.slice(0,8).concat(fresh,miss.slice(8),known).slice(0,20),i:0,known:[],unknown:[],streak:0,best:0};
   gPanel('gCards');cardShow();
@@ -1477,14 +1514,115 @@ $('#fc').addEventListener('click',cardFlip);
 $('#cYes').addEventListener('click',()=>cardMark(true));
 $('#cNo').addEventListener('click',()=>cardMark(false));
 $('#cQuit').addEventListener('click',cardsEnd);
+// Collocations: Word Partners, Error Hunter's collocation mode and the "my collocations" flashcards
+const COLT={env:'environment',edu:'education',tech:'technology',health:'health',work:'work and money',soc:'society and crime',acad:'essay language',trend:'Task 1 trends',mine:'from your Writing Log'};
+// how many times in a row you got each missed collocation right; the Writing Log ones start at 0
+function colStreaks(){
+  const st={};for(const s of (GD&&GD.col)||[])if(s.t==='mine')st['c:'+s.id]=0;
+  for(let i=recs.length-1;i>=0;i--){const r=recs[i];if(r.kind!=='game')continue;
+    const miss=r.mode==='wp'?r.miss:r.mode==='err'?r.missed:r.mode==='cards'?r.unknown:null,hit=r.mode==='cards'?r.known:r.hit;
+    for(const id of miss||[])if(id.startsWith('c:'))st[id]=0;
+    for(const id of hit||[])if(id in st)st[id]++}
+  return st;
+}
+function colDue(){const st=colStreaks();return ((GD&&GD.col)||[]).filter(s=>(st['c:'+s.id]??3)<3)}
+const colFill=(s,p)=>s.s.replace('___',p);
+const colAll=s=>`${s.ok.join(' · ')} ${s.w}`;
+function colErr(s){const no=shuffle(s.no),[b,a]=s.s.split('___');return {id:'c:'+s.id,c:'colloc',b:b.trim(),w:no[0],a:a.trim(),r:s.ok[0],d:no.slice(1,3),rule:`"${no[0]} ${s.w}" is not natural English. Say ${s.ok.join(' / ')} ${s.w}.`}}
+function colErrItems(){const due=colDue();return shuffle([...shuffle(due).slice(0,4),...shuffle(GD.col.filter(s=>!due.includes(s)))].slice(0,10)).map(colErr)}
+const colCard=s=>({id:'c:'+s.id,hint:COLT[s.t],front:s.s.replace('___','_____'),back:colAll(s),more:'not: '+s.no.join(', ')});
+
+// Word Partners
+function wpStart(){
+  gStop();const t=$('#wpTopic').value,pool=GD.col.filter(s=>t==='all'||s.t===t),due=new Set(colDue().map(s=>s.id));
+  const slots=shuffle([...shuffle(pool.filter(s=>due.has(s.id))).slice(0,3),...shuffle(pool.filter(s=>!due.has(s.id)))].slice(0,8));
+  G={mode:'wp',topic:t,slots,i:-1,score:0,lives:3,combo:0,best:0,caught:0,total:0,perfect:0,hit:[],miss:[],words:[],queue:[],lane:0};
+  const g=G;g.stop=()=>cancelAnimationFrame(g.raf);
+  $$('#wpArena .wpw,#wpArena .wpfloat').forEach(e=>e.remove());
+  gPanel('gWp');scrollTo({top:0});wpWave();g.last=performance.now();g.raf=requestAnimationFrame(wpLoop);
+}
+function wpHead(){$('#wpLives').textContent=hearts(G.lives);$('#wpScore').textContent=G.score;$('#wpCombo').textContent=G.combo>1?`combo ×${G.combo}`:'';$('#wpProg').textContent=`wave ${Math.min(G.i+1,G.slots.length)} of ${G.slots.length}`}
+function wpWave(){
+  const g=G;g.i++;if(g.i>=g.slots.length)return wpEnd();
+  const s=g.s=g.slots[g.i];g.wave={bad:0,miss:0};g.waveDone=false;g.pause=false;g.words=[];
+  g.queue=shuffle([...s.ok.map(w=>({w,ok:true})),...s.no.map(w=>({w,ok:false}))]);
+  // each wave falls faster and comes quicker
+  g.fall=Math.max(3200,6200-g.i*420);g.gap=Math.max(620,1050-g.i*60);g.nextAt=performance.now()+800;
+  $('#wpWord').textContent=s.w;$('#wpAsk').textContent=s.k==='a'?'catch the adjectives that go with':'catch the verbs that go with';$('#wpBuilt').innerHTML='';
+  const tg=$('#wpTarget');tg.classList.remove('pop');void tg.offsetWidth;tg.classList.add('pop');
+  $('#wpFb').textContent='';$('#wpFb').className='gfb';wpHead();
+  if(g.i)wpBanner(g.i===g.slots.length-1?'Final wave!':`Wave ${g.i+1}: faster`);
+}
+const wpFloor=()=>$('#wpArena').clientHeight-120;
+function wpSpawn(q){
+  const g=G,el=document.createElement('button');g.lane=(g.lane+1+rnd(3))%4;
+  el.className='wpw';el.type='button';el.textContent=q.w;el.style.left=(g.lane*25+12.5)+'%';el.style.transform='translate(-50%,0)';
+  const o={...q,el,lane:g.lane,y:0,done:false};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();wpTap(o)});el.addEventListener('click',()=>wpTap(o));
+  $('#wpArena').appendChild(el);g.words.push(o);if(q.ok)g.total++;
+}
+function wpLoop(now){
+  const g=G;if(!g||g.mode!=='wp'||g.over)return;
+  const dt=Math.min(60,now-g.last);g.last=now;
+  if(!g.pause){
+    if(g.queue.length&&now>=g.nextAt){wpSpawn(g.queue.shift());g.nextAt=now+g.gap}
+    const H=wpFloor(),v=H/g.fall;
+    for(const o of g.words)if(!o.done){o.y+=v*dt;o.el.style.transform=`translate(-50%,${o.y}px)`;if(o.y>=H)wpLand(o)}
+    if(!g.queue.length&&g.words.every(o=>o.done))wpWaveEnd();
+  }
+  g.raf=requestAnimationFrame(wpLoop);
+}
+function wpFloat(o,text){const f=document.createElement('span');f.className='wpfloat';f.textContent=text;f.style.left=o.el.style.left;f.style.top=o.y+'px';$('#wpArena').appendChild(f);setTimeout(()=>f.remove(),800)}
+function wpBanner(text){const b=$('#wpBanner');b.textContent=text;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+function wpTap(o){
+  const g=G;if(!g||g.mode!=='wp'||g.pause||g.over||o.done)return;o.done=true;const s=g.s;
+  if(o.ok){
+    g.combo++;g.best=Math.max(g.best,g.combo);g.caught++;const pts=100+(g.combo-1)*20;g.score+=pts;wpFloat(o,'+'+pts);
+    o.el.classList.add('got');o.el.style.transform=`translate(-50%,${wpFloor()+40}px) scale(.5)`;  // flies into the target word
+    const c=document.createElement('span');c.className='wpchip';c.textContent=`${o.w} ${s.w}`;$('#wpBuilt').appendChild(c);
+    if(g.combo%5===0)wpBanner(`${g.combo} in a row!`);beep(g.combo%5===0?SND.combo:SND.ok);
+  }else{
+    g.lives--;g.combo=0;g.wave.bad++;o.el.classList.add('bad');beep(SND.bad);
+    $('#wpFb').className='gfb bad';$('#wpFb').textContent=`"${o.w} ${s.w}" is not natural English.`;
+    const a=$('#wpArena');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
+    if(g.lives<=0){g.pause=true;setTimeout(wpEnd,900)}
+  }
+  setTimeout(()=>o.el.remove(),500);wpHead();
+}
+function wpLand(o){
+  const g=G;o.done=true;
+  if(o.ok){g.combo=0;g.wave.miss++;o.el.classList.add('miss');$('#wpFb').className='gfb';$('#wpFb').textContent=`Missed one: "${o.w} ${g.s.w}" is correct too.`}
+  else{g.score+=10;o.el.classList.add('dodge')}
+  setTimeout(()=>o.el.remove(),600);wpHead();
+}
+function wpWaveEnd(){
+  const g=G,s=g.s,clean=!g.wave.bad&&!g.wave.miss;g.pause=true;g.waveDone=true;
+  (clean?g.hit:g.miss).push('c:'+s.id);
+  if(clean){g.perfect++;const b=150+g.i*50;g.score+=b;wpBanner(`Perfect wave! +${b}`);beep(SND.combo)}
+  $('#wpFb').className='gfb'+(clean?' ok':'');$('#wpFb').innerHTML=`<b>${esc(colAll(s))}</b><br>${esc(colFill(s,s.ok[0]))}`;
+  wpHead();setTimeout(()=>{if(G===g&&!g.over)wpWave()},2200);
+}
+async function wpEnd(){
+  const g=G;if(!g||g.mode!=='wp'||g.over)return;g.over=true;cancelAnimationFrame(g.raf);
+  if(g.s&&!g.waveDone&&(g.wave.bad||g.wave.miss))g.miss.push('c:'+g.s.id);
+  $$('#wpArena .wpw').forEach(e=>e.remove());
+  if(!g.total)return gHub();
+  const prev=gBest('wp'),missed=g.miss.map(id=>GD.col.find(s=>'c:'+s.id===id)).filter(Boolean),waves=g.hit.length+g.miss.length;
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'wp',topic:g.topic,score:g.score,correct:g.caught,total:g.total,hit:g.hit,miss:g.miss};
+  gEndShow(String(g.score),(g.score>prev&&prev?'New best score! ':'')+(missed.length?'The collocations you missed are now in the flashcard deck "my collocations to learn".':'Every wave was perfect!'),[['caught',`${g.caught} / ${g.total}`],['perfect waves',`${g.perfect} / ${waves}`],['best combo',g.best]],missed.map(s=>[colAll(s),colFill(s,s.ok[0])]),'wp','collocations to review');
+  if(!missed.length&&waves===g.slots.length){confetti();beep(SND.win)}
+  await saveRec(rec);
+}
+$('#wpQuit').addEventListener('click',wpEnd);
+
 // Error Hunter
-const ECAT={articles:'articles',capitals:'capital letters',qmarks:'question marks',order:'word order',forms:'word forms',third_s:'third-person -s',unc:'uncountable nouns',prep:'prepositions',modal:'modal verbs',tense:'present simple',subject:'missing subject',splice:'comma splices'};
+const ECAT={colloc:'collocations',articles:'articles',capitals:'capital letters',qmarks:'question marks',order:'word order',forms:'word forms',third_s:'third-person -s',unc:'uncountable nouns',prep:'prepositions',modal:'modal verbs',tense:'present simple',subject:'missing subject',splice:'comma splices'};
 // shortcut: the Friday drills from the Writing Log on 16 Dec 2026, copied by hand; update this list when the log changes
 const DRILL=['capitals','articles','qmarks','order','forms'];
 function errStart(){
   gStop();const miss=new Set(recs.filter(r=>r.kind==='game'&&r.mode==='err').slice(0,6).flatMap(r=>r.missed||[]));
-  const items=GD.err.map(x=>({x,w:Math.random()*(miss.has(x.id)?4:1)*(DRILL.includes(x.c)?2:1)})).sort((a,b)=>b.w-a.w).slice(0,10).map(o=>o.x);
-  G={mode:'err',items,i:0,score:0,lives:3,streak:0,best:0,ok:0,missed:[],cats:{}};
+  const items=$('#eSet').value==='col'?colErrItems():GD.err.map(x=>({x,w:Math.random()*(miss.has(x.id)?4:1)*(DRILL.includes(x.c)?2:1)})).sort((a,b)=>b.w-a.w).slice(0,10).map(o=>o.x);
+  G={mode:'err',items,i:0,score:0,lives:3,streak:0,best:0,ok:0,missed:[],hit:[],cats:{}};
   gPanel('gErr');errShow();
 }
 const hearts=n=>'♥'.repeat(Math.max(0,n))+'♡'.repeat(Math.max(0,3-n));
@@ -1508,7 +1646,7 @@ function errFix(o){
   if(o!==it.r)return errMiss('Not that fix.');
   G.step='done';clearInterval(G.timer);
   const left=Math.max(0,15000-(Date.now()-G.t0)),pts=Math.round((100+left/150)*(1+G.streak*.1));
-  G.score+=pts;G.streak++;G.best=Math.max(G.best,G.streak);G.ok++;errCat(it.c,1);
+  G.score+=pts;G.streak++;G.best=Math.max(G.best,G.streak);G.ok++;G.hit.push(it.id);errCat(it.c,1);
   errReveal(true);$('#eFb').className='gfb ok';$('#eFb').textContent=`+${pts}. ${it.rule}`;beep(G.streak%5===0?SND.combo:SND.ok);errHead();
 }
 function errMiss(why){
@@ -1526,8 +1664,8 @@ async function errEnd(){
   if(!G||G.mode!=='err'||G.over)return;G.over=true;clearInterval(G.timer);
   const n=Object.values(G.cats).reduce((s,v)=>s+v[1],0);if(!n)return gHub();
   const prev=gBest('err'),weak=Object.entries(G.cats).filter(([,v])=>v[0]<v[1]).map(([c])=>ECAT[c]);
-  const rec={id:gid(),at:Date.now(),kind:'game',mode:'err',score:G.score,correct:G.ok,total:n,missed:G.missed,cats:G.cats};
-  gEndShow(String(G.score),(G.score>prev&&prev?'New best score! ':'')+(weak.length?`Keep practising: ${weak.join(', ')}.`:'You fixed every mistake!'),[['fixed',`${G.ok} / ${n}`],['best streak',G.best],['lives left',Math.max(0,G.lives)]],G.missed.map(id=>GD.err.find(x=>x.id===id)).filter(Boolean).map(x=>[x.b+x.r+x.a,x.rule]),'err','sentences to review');
+  const rec={id:gid(),at:Date.now(),kind:'game',mode:'err',score:G.score,correct:G.ok,total:n,missed:G.missed,hit:G.hit,cats:G.cats};
+  gEndShow(String(G.score),(G.score>prev&&prev?'New best score! ':'')+(weak.length?`Keep practising: ${weak.join(', ')}.`:'You fixed every mistake!'),[['fixed',`${G.ok} / ${n}`],['best streak',G.best],['lives left',Math.max(0,G.lives)]],G.missed.map(id=>G.items.find(x=>x.id===id)).filter(Boolean).map(x=>[x.b+x.r+x.a,x.rule]),'err','sentences to review');
   if(!G.missed.length){confetti();beep(SND.win)}
   await saveRec(rec);
 }
@@ -1937,6 +2075,7 @@ addEventListener('mousemove',()=>document.body.classList.remove('typing'),{passi
 addEventListener('keydown',e=>{
   if(!$('#games').hidden){
     if(e.key==='Tab'&&G&&G.mode==='rush'&&!G.over){e.preventDefault();rushSkip()}
+    if(G&&G.mode==='wp'&&!G.over&&/^[1-4]$/.test(e.key)){e.preventDefault();const l=+e.key-1,o=G.words.filter(o=>!o.done&&o.lane===l).sort((a,b)=>b.y-a.y)[0];if(o)wpTap(o)}
     if(G&&G.mode==='err'&&G.step==='fix'&&/^[1-3]$/.test(e.key)){const b=$$('#eOpts button')[+e.key-1];if(b){e.preventDefault();errFix(b.dataset.o)}}
     if(G&&G.mode==='tf'&&G.step==='verdict'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const v={t:'T',f:'F',n:'NG'}[e.key.toLowerCase()];if(v&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tfVerdict(v)}}
     if(G&&G.mode==='cards'&&!G.over&&!$('#gCards').hidden&&!(e.target.closest&&e.target.closest('button'))){if(e.key===' '||e.key==='Enter'){e.preventDefault();cardFlip()}else if(e.key==='ArrowRight')cardMark(true);else if(e.key==='ArrowLeft')cardMark(false)}
